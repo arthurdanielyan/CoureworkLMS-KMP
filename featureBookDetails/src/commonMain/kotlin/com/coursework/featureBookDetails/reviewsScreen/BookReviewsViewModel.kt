@@ -2,32 +2,29 @@ package com.coursework.featureBookDetails.reviewsScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.cachedIn
-import androidx.paging.map
-import com.coursework.lms.core.presentation.filters.FilterViewState
-import com.coursework.lms.core.presentation.navigation.AppRouter
-import com.coursework.lms.core.presentation.viewState.DataLoadingState
-import com.coursework.lms.core.presentation.viewState.StringValue
-import com.coursework.lms.core.presentation.viewState.emptyPagingData
-import com.coursework.lms.core.presentation.viewState.toComposeList
-import com.coursework.lms.core.presentation.viewState.toDataLoadingState
-import com.coursework.lms.domain.bookDetails.usecase.GetBookRatingDistribution
 import com.coursework.featureBookDetails.BookDetailsDestination
+import com.coursework.featureBookDetails.common.viewState.BookReviewViewState
 import com.coursework.featureBookDetails.common.viewState.RatingDistributionViewState
 import com.coursework.featureBookDetails.detailsScreen.mapper.BookReviewViewStateMapper
 import com.coursework.featureBookDetails.detailsScreen.mapper.RatingDistributionViewStateMapper
 import com.coursework.featureBookDetails.reviewsScreen.viewState.BookReviewsViewState
-import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.presentation.filters.FilterViewState
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toDataLoadingState
 import com.coursework.lms.core.ui.resources.ic_star
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
+import com.coursework.lms.domain.bookDetails.usecase.GetBookRatingDistribution
+import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lms.featurebookdetails.generated.resources.all
@@ -36,11 +33,10 @@ import lms.featurebookdetails.generated.resources.positive
 import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 import lms.featurebookdetails.generated.resources.Res.string as Strings
 
-@OptIn(ExperimentalCoroutinesApi::class)
 internal class BookReviewsViewModel(
     private val destination: BookDetailsDestination,
     private val appRouter: AppRouter,
-    private val bookReviewsPagingSourceFactory: BookReviewsPagingSource.Factory,
+    private val getBookReviewsUseCase: GetBookReviewsUseCase,
     private val bookReviewViewStateMapper: BookReviewViewStateMapper,
     private val getBookRatingDistribution: GetBookRatingDistribution,
     private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
@@ -67,30 +63,21 @@ internal class BookReviewsViewModel(
     private val reviewFilters = MutableStateFlow(getReviewFilters())
     private val ratingDistributionLoadingState = MutableStateFlow(DataLoadingState.Loading)
 
-    val reviewsPagingSource =
-        combine(
-            refreshEvent,
-            reviewFilters
-                .mapLatest { reviewFilters ->
-                    reviewFilters.first { it.isSelected }.id
-                },
-            ::Pair
-        ).flatMapLatest { (_, selectedFilterId) ->
-            Pager(PagingConfig(pageSize = ReviewsPerPage)) {
-                bookReviewsPagingSourceFactory(
-                    bookId = destination.id,
-                    filterId = selectedFilterId,
-                )
-            }.flow
-        }.cachedIn(viewModelScope)
-            .mapLatest { pagingData ->
-                pagingData.map { review ->
-                    bookReviewViewStateMapper(review)
-                }
-            }.stateInWhileSubscribed(
-                viewModelScope,
-                emptyPagingData()
+    val reviewsPager = Pager<BookReview, BookReviewViewState>(
+        size = ReviewsPerPage,
+        scope = viewModelScope,
+        idOf = { it.id },
+        viewStateMapper = { reviews, _ -> bookReviewViewStateMapper.mapList(reviews) },
+    ) { page, size ->
+        getBookReviewsUseCase(
+            GetBookReviewsUseCase.Params(
+                bookId = destination.id,
+                filterId = reviewFilters.value.first { it.isSelected }.id,
+                page = page,
+                size = size,
             )
+        ).getOrThrow()
+    }
 
     val uiState = combine(
         ratingDistribution,
@@ -106,7 +93,7 @@ internal class BookReviewsViewModel(
 
     init {
         getRatingDistribution()
-        onRefresh()
+        refreshEvent.tryEmit(Unit)
     }
 
     private fun getReviewFilters(): List<FilterViewState> {
@@ -179,6 +166,7 @@ internal class BookReviewsViewModel(
                 reviewFilter.copy(isSelected = reviewFilter.id == filter.id)
             }
         }
+        reviewsPager.invalidate()
     }
 
     override fun onBackClick() {
@@ -187,5 +175,6 @@ internal class BookReviewsViewModel(
 
     override fun onRefresh() {
         refreshEvent.tryEmit(Unit)
+        reviewsPager.invalidate()
     }
 }

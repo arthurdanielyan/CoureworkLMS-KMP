@@ -10,12 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
+import com.coursework.lms.core.paging.Pager
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.ui.BookList
-import com.coursework.lms.core.presentation.viewState.initialDataLoadingState
+import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.featureFavorites.presentation.FavouritesUiCallbacks
 import com.coursework.featureFavorites.presentation.FavouritesViewModel
 import com.coursework.featureFavorites.presentation.FavouritesViewState
@@ -28,12 +27,11 @@ import lms.featurefavorites.generated.resources.Res.string as Strings
 fun FavouritesScreen() {
     val viewModel = koinViewModel<FavouritesViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val booksPaging = viewModel.booksPagingSource.collectAsLazyPagingItems()
     val callbacks: FavouritesUiCallbacks = viewModel
 
     FavouritesScreen(
         state = state,
-        booksPaging = booksPaging,
+        booksPager = viewModel.booksPager,
         callbacks = callbacks
     )
 }
@@ -41,19 +39,18 @@ fun FavouritesScreen() {
 @Composable
 private fun FavouritesScreen(
     state: FavouritesViewState,
-    booksPaging: LazyPagingItems<BookViewState>,
+    booksPager: Pager<*, BookViewState>,
     callbacks: FavouritesUiCallbacks
 ) {
-    val initialLoadingState by booksPaging.initialDataLoadingState()
     LoadingStatePresenter(
         modifier = Modifier
             .fillMaxSize(),
-        dataLoadingState = initialLoadingState,
+        dataLoadingState = booksPager.initialLoadState.toDataLoadingState(),
         onRefresh = callbacks::onRefresh,
     ) {
         FavouritesContent(
             callbacks = callbacks,
-            booksPaging = booksPaging,
+            booksPager = booksPager,
         )
     }
 }
@@ -61,7 +58,7 @@ private fun FavouritesScreen(
 @Composable
 private fun FavouritesContent(
     callbacks: FavouritesUiCallbacks,
-    booksPaging: LazyPagingItems<BookViewState>,
+    booksPager: Pager<*, BookViewState>,
 ) {
     Column(
         modifier = Modifier
@@ -69,7 +66,7 @@ private fun FavouritesContent(
             .background(MaterialTheme.colorScheme.background),
     ) {
         BookList(
-            booksPagingItems = booksPaging,
+            booksPager = booksPager,
             onBookClick = callbacks::onBookClick,
             emptyListPlaceholder = {
                 NoFavorites()

@@ -15,15 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.ui.IconButton
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.ui.TextField
 import com.coursework.lms.core.ui.extensions.ComposeCollect
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.ui.BookList
-import com.coursework.lms.core.presentation.viewState.initialDataLoadingState
 import com.coursework.featureSearchBooks.booksList.BooksListUiCallbacks
 import com.coursework.featureSearchBooks.booksList.BooksListViewModel
 import com.coursework.featureSearchBooks.booksList.viewState.BooksListViewState
@@ -45,7 +44,6 @@ fun SearchBooksScreen(
 ) {
     val viewModel = koinViewModel<BooksListViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val books = viewModel.booksPagingSource.collectAsLazyPagingItems()
 
     ComposeCollect(sharedViewModel.searchFilters) {
         viewModel.onGetFilterResult(it)
@@ -53,7 +51,7 @@ fun SearchBooksScreen(
 
     SearchBooksScreen(
         state = state,
-        booksPagingItems = books,
+        booksPager = viewModel.booksPager,
         callbacks = viewModel
     )
 }
@@ -61,7 +59,7 @@ fun SearchBooksScreen(
 @Composable
 private fun SearchBooksScreen(
     state: BooksListViewState,
-    booksPagingItems: LazyPagingItems<BookViewState>,
+    booksPager: Pager<*, BookViewState>,
     callbacks: BooksListUiCallbacks
 ) {
     Column(
@@ -81,15 +79,14 @@ private fun SearchBooksScreen(
             },
         )
 
-        val initialDataLoadingState by booksPagingItems.initialDataLoadingState()
         LoadingStatePresenter(
             modifier = Modifier
                 .fillMaxSize(),
-            dataLoadingState = initialDataLoadingState,
+            dataLoadingState = booksPager.initialLoadState.toDataLoadingState(),
             onRefresh = callbacks::onRefresh,
         ) {
             BookList(
-                booksPagingItems = booksPagingItems,
+                booksPager = booksPager,
                 onBookClick = callbacks::onBookClick,
                 emptyListPlaceholder = {
                     NoBooksFoundView()

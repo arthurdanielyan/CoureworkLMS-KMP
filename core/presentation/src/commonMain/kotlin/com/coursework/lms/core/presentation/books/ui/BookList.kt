@@ -8,16 +8,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
-import com.coursework.lms.core.presentation.paging.pagingBottomContent
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.paging.PagingLoadState
+import com.coursework.lms.core.paging.pagedItems
 import com.coursework.lms.core.presentation.books.BookViewState
+import com.coursework.lms.core.presentation.paging.pagingAppendSlot
 
 @Immutable
 class BookListActions(
@@ -27,17 +26,12 @@ class BookListActions(
 
 @Composable
 fun BookList(
-    booksPagingItems: LazyPagingItems<BookViewState>,
+    booksPager: Pager<*, BookViewState>,
     onBookClick: (BookViewState) -> Unit,
     bookListActions: BookListActions? = null,
     emptyListPlaceholder: @Composable () -> Unit = {},
 ) {
-    val isEmpty by remember(booksPagingItems.loadState.refresh, booksPagingItems.itemSnapshotList) {
-        mutableStateOf(
-            booksPagingItems.loadState.refresh is LoadState.NotLoading &&
-                    booksPagingItems.itemSnapshotList.isEmpty()
-        )
-    }
+    val isEmpty = booksPager.initialLoadState == PagingLoadState.Success && booksPager.viewStates.isEmpty()
     if (isEmpty) {
         emptyListPlaceholder()
     } else {
@@ -53,8 +47,10 @@ fun BookList(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(booksPagingItems.itemCount) { index ->
-                val book = booksPagingItems[index] ?: return@items
+            pagedItems(
+                pager = booksPager,
+                key = { it.id },
+            ) { book ->
                 BookItem(
                     book = book,
                     onClick = {
@@ -75,9 +71,7 @@ fun BookList(
                 )
             }
 
-            pagingBottomContent(
-                pagingItems = booksPagingItems
-            )
+            pagingAppendSlot(booksPager)
         }
     }
 }

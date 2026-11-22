@@ -7,6 +7,7 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.koin.core)
 
+            api(projects.core.paging)
             api(projects.domain.common)
             implementation(projects.domain.bookDetails)
         }

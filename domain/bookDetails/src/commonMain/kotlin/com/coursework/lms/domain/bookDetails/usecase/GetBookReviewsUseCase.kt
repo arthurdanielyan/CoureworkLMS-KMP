@@ -1,8 +1,8 @@
 package com.coursework.lms.domain.bookDetails.usecase
 
+import com.coursework.lms.core.paging.PagingResult
+import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
 import com.coursework.lms.domain.bookDetails.repository.BookDetailsRepository
-import com.coursework.lms.domain.bookDetails.model.BookReviewPaginationResult
-import com.coursework.lms.domain.common.model.PagingLimit
 
 class GetBookReviewsUseCase(
     val repository: BookDetailsRepository
@@ -11,13 +11,15 @@ class GetBookReviewsUseCase(
     data class Params(
         val bookId: Long,
         val filterId: Int? = null,
-        val pagingLimit: PagingLimit,
+        val page: Int,
+        val size: Int,
     )
 
-    suspend operator fun invoke(params: Params): Result<BookReviewPaginationResult> {
+    suspend operator fun invoke(params: Params): Result<PagingResult<BookReview>> {
         return repository.getReviews(
             bookId = params.bookId,
-            pagingLimit = params.pagingLimit,
+            page = params.page,
+            size = params.size,
         )
     }
 }

@@ -17,8 +17,8 @@ kotlin {
             api(libs.navigation.compose)
 
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.paging.compose)
 
+            api(projects.core.paging)
             implementation(projects.core.utils)
             implementation(projects.domain.common)
             implementation(projects.domain.books)

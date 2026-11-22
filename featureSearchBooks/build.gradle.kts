@@ -8,7 +8,6 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.koin.core)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.paging.compose)
 
             implementation(projects.core.ui)
             implementation(projects.core.presentation)

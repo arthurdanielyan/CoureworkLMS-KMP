@@ -30,6 +30,7 @@ dependencyResolutionManagement {
 }
 
 include(":composeApp")
+include(":core:paging")
 include(":core:presentation")
 include(":core:ui")
 include(":core:utils")

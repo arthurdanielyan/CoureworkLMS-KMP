@@ -2,38 +2,33 @@ package com.coursework.featureSearchBooks.booksList
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.cachedIn
-import androidx.paging.map
-import com.coursework.lms.core.presentation.navigation.AppRouter
-import com.coursework.lms.core.presentation.books.BookViewState
-import com.coursework.lms.core.presentation.books.mapper.BookViewStateMapper
-import com.coursework.lms.core.presentation.viewState.emptyPagingData
-import com.coursework.lms.domain.books.model.SearchFilters
-import com.coursework.lms.domain.user.model.UserType
-import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureEditBook.EditBookDestination
 import com.coursework.featureSearchBooks.booksList.viewState.BooksListViewState
 import com.coursework.featureSearchBooks.searchFilters.SearchFiltersDestination
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.presentation.books.BookViewState
+import com.coursework.lms.core.presentation.books.mapper.BookViewStateMapper
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.stateInWhileSubscribed
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.coursework.lms.domain.books.model.Book
+import com.coursework.lms.domain.books.model.SearchFilters
+import com.coursework.lms.domain.books.usecase.GetBooksUseCase
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(FlowPreview::class)
 internal class BooksListViewModel(
     private val appRouter: AppRouter,
-    private val booksPagingSourceFactory: SearchBooksPagingSourceFactory,
+    private val getBooksUseCase: GetBooksUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
     private val getUserTypeUseCase: GetUserTypeUseCase,
 ) : ViewModel(), BooksListUiCallbacks {
@@ -43,37 +38,29 @@ internal class BooksListViewModel(
         private const val BooksPerPage = 20
     }
 
-    private val refreshEvent = MutableSharedFlow<Unit>(
-        replay = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
-
     private val searchQuery = MutableStateFlow("")
     private val showAddBookButton = MutableStateFlow(false)
 
     private val searchFilters = MutableStateFlow(SearchFilters())
 
-    val booksPagingSource = combine(
-        refreshEvent,
-        searchQuery.debounce(SearchQueryDebounce),
-        searchFilters,
-        ::Triple
-    ).flatMapLatest { (_, query, filters) ->
-        Pager(PagingConfig(pageSize = BooksPerPage)) {
-            booksPagingSourceFactory(
-                query = query,
-                filters = filters
+    private var appliedQuery = ""
+    private var appliedFilters = SearchFilters()
+
+    val booksPager = Pager<Book, BookViewState>(
+        size = BooksPerPage,
+        scope = viewModelScope,
+        idOf = { it.id },
+        viewStateMapper = { books, _ -> bookViewStateMapper.mapList(books) },
+    ) { page, size ->
+        getBooksUseCase(
+            GetBooksUseCase.Params(
+                query = appliedQuery,
+                filters = appliedFilters,
+                page = page,
+                size = size,
             )
-        }.flow
-    }.cachedIn(viewModelScope)
-        .mapLatest { pagingData ->
-            pagingData.map { book ->
-                bookViewStateMapper(book)
-            }
-        }.stateInWhileSubscribed(
-            viewModelScope,
-            emptyPagingData()
-        )
+        ).getOrThrow()
+    }
 
     val uiState = combine(
         searchQuery,
@@ -88,7 +75,23 @@ internal class BooksListViewModel(
 
     init {
         getUserType()
-        onRefresh()
+        observeSearchParams()
+    }
+
+    private fun observeSearchParams() {
+        viewModelScope.launch {
+            combine(
+                searchQuery.debounce(SearchQueryDebounce),
+                searchFilters,
+                ::Pair,
+            ).filter { (query, filters) ->
+                query != appliedQuery || filters != appliedFilters
+            }.collect { (query, filters) ->
+                appliedQuery = query
+                appliedFilters = filters
+                booksPager.invalidate()
+            }
+        }
     }
 
     private fun getUserType() {
@@ -131,6 +134,6 @@ internal class BooksListViewModel(
     }
 
     override fun onRefresh() {
-        refreshEvent.tryEmit(Unit)
+        booksPager.invalidate()
     }
 }

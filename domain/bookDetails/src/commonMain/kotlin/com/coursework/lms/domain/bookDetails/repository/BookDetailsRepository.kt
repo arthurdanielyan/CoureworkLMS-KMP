@@ -1,11 +1,11 @@
 package com.coursework.lms.domain.bookDetails.repository
 
+import com.coursework.lms.core.paging.PagingResult
 import com.coursework.lms.domain.bookDetails.model.BookDetails
-import com.coursework.lms.domain.bookDetails.model.BookReviewPaginationResult
-import com.coursework.lms.domain.common.model.NamedItem
 import com.coursework.lms.domain.bookDetails.model.ReserveBook
 import com.coursework.lms.domain.bookDetails.model.reviews.BookRatingDistribution
-import com.coursework.lms.domain.common.model.PagingLimit
+import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
+import com.coursework.lms.domain.common.model.NamedItem
 import kotlinx.datetime.LocalDate
 
 interface BookDetailsRepository {
@@ -22,7 +22,7 @@ interface BookDetailsRepository {
 
     suspend fun getBookDetails(bookId: Long): Result<BookDetails>
 
-    suspend fun getReviews(bookId: Long, pagingLimit: PagingLimit): Result<BookReviewPaginationResult>
+    suspend fun getReviews(bookId: Long, page: Int, size: Int): Result<PagingResult<BookReview>>
 
     suspend fun getBookRatingDistribution(bookId: Long): Result<BookRatingDistribution>
 }

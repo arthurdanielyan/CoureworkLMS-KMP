@@ -10,15 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.ui.ContentWithFab
 import com.coursework.lms.core.ui.IconButton
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.ui.BookList
 import com.coursework.lms.core.presentation.books.ui.BookListActions
-import com.coursework.lms.core.presentation.viewState.initialDataLoadingState
 import com.coursework.featureMyAddedBooks.presentation.MyAddedBooksUiCallbacks
 import com.coursework.featureMyAddedBooks.presentation.MyAddedBooksViewModel
 import com.coursework.featureMyAddedBooks.presentation.MyAddedBooksViewState
@@ -31,12 +30,11 @@ import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 fun MyAddedBooksScreen() {
     val viewModel = koinViewModel<MyAddedBooksViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val booksPaging = viewModel.booksPagingSource.collectAsLazyPagingItems()
     val callbacks: MyAddedBooksUiCallbacks = viewModel
 
     MyAddedBooksScreen(
         state = state,
-        booksPaging = booksPaging,
+        booksPager = viewModel.booksPager,
         callbacks = callbacks
     )
 }
@@ -44,19 +42,18 @@ fun MyAddedBooksScreen() {
 @Composable
 private fun MyAddedBooksScreen(
     state: MyAddedBooksViewState,
-    booksPaging: LazyPagingItems<BookViewState>,
+    booksPager: Pager<*, BookViewState>,
     callbacks: MyAddedBooksUiCallbacks
 ) {
-    val initialLoadingState by booksPaging.initialDataLoadingState()
     LoadingStatePresenter(
         modifier = Modifier
             .fillMaxSize(),
-        dataLoadingState = initialLoadingState,
+        dataLoadingState = booksPager.initialLoadState.toDataLoadingState(),
         onRefresh = callbacks::onRefresh,
     ) {
         MyAddedBooksContent(
             callbacks = callbacks,
-            booksPaging = booksPaging,
+            booksPager = booksPager,
         )
     }
 }
@@ -64,7 +61,7 @@ private fun MyAddedBooksScreen(
 @Composable
 private fun MyAddedBooksContent(
     callbacks: MyAddedBooksUiCallbacks,
-    booksPaging: LazyPagingItems<BookViewState>,
+    booksPager: Pager<*, BookViewState>,
 ) {
     ContentWithFab(
         floatingActionButton = {
@@ -88,7 +85,7 @@ private fun MyAddedBooksContent(
                 .background(MaterialTheme.colorScheme.background),
         ) {
             BookList(
-                booksPagingItems = booksPaging,
+                booksPager = booksPager,
                 onBookClick = callbacks::onBookClick,
                 bookListActions = BookListActions(
                     onModifyClick = callbacks::onModifyBookClick,

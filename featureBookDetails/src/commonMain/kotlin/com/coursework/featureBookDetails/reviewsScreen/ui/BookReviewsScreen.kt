@@ -21,15 +21,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.paging.pagedItems
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.presentation.filters.FilterChipRow
-import com.coursework.lms.core.presentation.paging.pagingBottomContent
+import com.coursework.lms.core.presentation.paging.pagingAppendSlot
+import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.ui.topBar.TopBarWithBackButton
 import com.coursework.lms.core.ui.extensions.plus
 import com.coursework.lms.core.presentation.viewState.DataLoadingState
-import com.coursework.lms.core.presentation.viewState.initialDataLoadingState
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureBookDetails.common.ui.RatingDistributionBlock
 import com.coursework.featureBookDetails.common.ui.ReviewItem
@@ -53,7 +53,7 @@ internal fun BookReviewsScreen(
         }
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val reviewsPaging = viewModel.reviewsPagingSource.collectAsLazyPagingItems()
+    val reviewsPager = viewModel.reviewsPager
     val callbacks: BookReviewsUiCallbacks = viewModel
 
     Column(
@@ -74,7 +74,7 @@ internal fun BookReviewsScreen(
         ) {
             BookReviewsContent(
                 state = state,
-                reviewsPaging = reviewsPaging,
+                reviewsPager = reviewsPager,
                 callbacks = callbacks,
             )
         }
@@ -84,10 +84,10 @@ internal fun BookReviewsScreen(
 @Composable
 private fun BookReviewsContent(
     state: BookReviewsViewState,
-    reviewsPaging: LazyPagingItems<BookReviewViewState>,
+    reviewsPager: Pager<*, BookReviewViewState>,
     callbacks: BookReviewsUiCallbacks,
 ) {
-    val initialLoadingState by reviewsPaging.initialDataLoadingState()
+    val initialLoadingState = reviewsPager.initialLoadState.toDataLoadingState()
     Column {
         LazyColumn(
             modifier = Modifier,
@@ -119,11 +119,9 @@ private fun BookReviewsContent(
             }
             if (initialLoadingState == DataLoadingState.Success) {
                 reviewList(
-                    reviews = reviewsPaging
+                    reviewsPager = reviewsPager
                 )
-                pagingBottomContent(
-                    pagingItems = reviewsPaging
-                )
+                pagingAppendSlot(reviewsPager)
             }
         }
         if (initialLoadingState != DataLoadingState.Success) {
@@ -133,19 +131,19 @@ private fun BookReviewsContent(
                     .navigationBarsPadding()
                     .weight(1f),
                 dataLoadingState = initialLoadingState,
-                onRefresh = {
-                    reviewsPaging.retry()
-                }
+                onRefresh = reviewsPager::retry
             ){}
         }
     }
 }
 
 private fun LazyListScope.reviewList(
-    reviews: LazyPagingItems<BookReviewViewState>,
+    reviewsPager: Pager<*, BookReviewViewState>,
 ) {
-    items(reviews.itemCount) { index ->
-        val review = reviews[index] ?: return@items
+    pagedItems(
+        pager = reviewsPager,
+        key = { it.id },
+    ) { review ->
         ReviewItem(
             modifier = Modifier
                 .fillMaxWidth()

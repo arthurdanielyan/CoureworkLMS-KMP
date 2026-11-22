@@ -8,6 +8,7 @@ kotlin {
             implementation(libs.koin.core)
             api(libs.kotlinx.datetime)
 
+            api(projects.core.paging)
             api(projects.domain.common)
         }
     }

@@ -15,7 +15,6 @@ import com.coursework.lms.domain.bookDetails.usecase.GetBookRatingDistribution
 import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetMaxReservationDate
 import com.coursework.lms.domain.bookDetails.usecase.ReserveBookUseCase
-import com.coursework.lms.domain.common.model.PagingLimit
 import com.coursework.lms.domain.books.usecase.DownloadPdfUseCase
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureBookDetails.common.BookReviewsDestination
@@ -171,13 +170,14 @@ internal class BookDetailsViewModel(
                 getBookReviewsUseCase(
                     GetBookReviewsUseCase.Params(
                         bookId = destination.id,
-                        pagingLimit = PagingLimit(TopReviewCount)
+                        page = 0,
+                        size = TopReviewCount,
                     )
                 ).onSuccess { result ->
-                    reviewsExist.update { result.reviews.isNotEmpty() }
-                    showToAllReviewsButton.update { result.reviews.size > TopReviewCount }
+                    reviewsExist.update { result.data.isNotEmpty() }
+                    showToAllReviewsButton.update { !result.isEndReached }
                     topReviews.update {
-                        bookReviewViewStateMapper.mapList(result.reviews)
+                        bookReviewViewStateMapper.mapList(result.data)
                     }
                 }
             }

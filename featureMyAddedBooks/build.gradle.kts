@@ -7,7 +7,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.paging.compose)
 
             implementation(projects.domain.common)
             implementation(projects.domain.books)

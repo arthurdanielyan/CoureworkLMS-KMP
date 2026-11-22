@@ -1,17 +1,18 @@
 package com.coursework.lms.data.bookDetails
 
-import com.coursework.lms.data.common.MockData
+import com.coursework.lms.core.paging.PagingResult
+import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.data.bookDetails.mapper.NamedItemResponseMapper
 import com.coursework.lms.data.bookDetails.mapper.ReserveBookResponseMapper
 import com.coursework.lms.data.bookDetails.response.ReserveBookResponse
-import com.coursework.lms.domain.bookDetails.repository.BookDetailsRepository
+import com.coursework.lms.data.common.MockData
+import com.coursework.lms.data.common.page
 import com.coursework.lms.domain.bookDetails.model.BookDetails
-import com.coursework.lms.domain.bookDetails.model.BookReviewPaginationResult
-import com.coursework.lms.domain.common.model.NamedItem
 import com.coursework.lms.domain.bookDetails.model.ReserveBook
 import com.coursework.lms.domain.bookDetails.model.reviews.BookRatingDistribution
-import com.coursework.lms.domain.common.model.PagingLimit
-import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
+import com.coursework.lms.domain.bookDetails.repository.BookDetailsRepository
+import com.coursework.lms.domain.common.model.NamedItem
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 
@@ -64,17 +65,12 @@ class DummyBookDetailsRepository(
 
     override suspend fun getReviews(
         bookId: Long,
-        pagingLimit: PagingLimit
-    ): Result<BookReviewPaginationResult> {
+        page: Int,
+        size: Int,
+    ): Result<PagingResult<BookReview>> {
         return runCatching {
-            delay(500) // Simulate loading
-            BookReviewPaginationResult(
-                reviews = MockData.BookReviews.subList(
-                    fromIndex = pagingLimit.offset,
-                    toIndex = (pagingLimit.offset + pagingLimit.limit).coerceAtMost(MockData.BookReviews.size)
-                ),
-                isEndReached = pagingLimit.offset + pagingLimit.limit >= MockData.BookReviews.size,
-            )
+            delay(500)
+            MockData.BookReviews.page(page, size)
         }
     }
 
