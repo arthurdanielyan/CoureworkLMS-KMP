@@ -59,7 +59,7 @@ internal fun ReviewSheet(
                 modifier = Modifier.fillMaxWidth(),
                 value = state.text,
                 onValueChange = { onTextChange(it.take(MaxReviewLength)) },
-                placeholder = stringResource(Strings.review_text_hint),
+                label = stringResource(Strings.review_text_hint),
             )
             SpacerHeight(16.dp)
             PrimaryButton(

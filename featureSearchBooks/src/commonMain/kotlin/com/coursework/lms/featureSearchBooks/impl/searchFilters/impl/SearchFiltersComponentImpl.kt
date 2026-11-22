@@ -1,5 +1,6 @@
 package com.coursework.lms.featureSearchBooks.impl.searchFilters.impl
 
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.presentation.books.mapper.FilterViewStateMapper
 import com.coursework.lms.core.presentation.filters.FilterViewState
@@ -80,6 +81,20 @@ internal class SearchFiltersComponentImpl(
 
     init {
         getFilters()
+        lifecycle.doOnDestroy {
+            onApply(searchFiltersResultMapper.map(currentState()))
+        }
+    }
+
+    private fun currentState(): SearchFiltersViewState {
+        return SearchFiltersViewState(
+            authorInput = authorInput.value,
+            publicationYearInput = publicationYearInput.value,
+            topCategories = topCategories.value.toComposeList(),
+            topLanguages = topLanguages.value.toComposeList(),
+            availabilities = availabilities.value.toComposeList(),
+            topOwners = topOwners.value.toComposeList(),
+        )
     }
 
     private fun getFilters() {
@@ -137,7 +152,6 @@ internal class SearchFiltersComponentImpl(
     }
 
     override fun onBackClick() {
-        onApply(searchFiltersResultMapper.map(uiState.value))
         appRouter.pop()
     }
 
