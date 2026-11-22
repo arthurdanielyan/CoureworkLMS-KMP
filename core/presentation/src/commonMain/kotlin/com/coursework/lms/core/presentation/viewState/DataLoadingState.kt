@@ -1,6 +1,7 @@
 package com.coursework.lms.core.presentation.viewState
 
 import com.coursework.lms.core.presentation.resources.network_error_message
+import com.coursework.lms.domain.common.error.NetworkException
 import com.coursework.lms.core.presentation.resources.unknown_error_message
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,14 +34,14 @@ fun zipLoadingStates(vararg dataLoadingStates: DataLoadingState): DataLoadingSta
 
 fun Throwable.toDataLoadingState(): DataLoadingState {
     return when (this) {
-        is IOException -> DataLoadingState.NetworkError // TODO: Implement custom network exception
+        is IOException, is NetworkException -> DataLoadingState.NetworkError
         else -> DataLoadingState.Error
     }
 }
 
 fun getErrorMessage(throwable: Throwable): StringValue {
     return when (throwable) {
-        is IOException -> StringValue.StringResource(Strings.network_error_message)
+        is IOException, is NetworkException -> StringValue.StringResource(Strings.network_error_message)
         else -> StringValue.StringResource(Strings.unknown_error_message)
     }
 }

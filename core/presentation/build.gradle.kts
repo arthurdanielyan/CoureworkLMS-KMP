@@ -17,6 +17,9 @@ kotlin {
             implementation(projects.domain.common)
             implementation(projects.domain.books)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
 
