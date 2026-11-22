@@ -8,13 +8,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.core.ui)
 
-            implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
-
             api(libs.koin.core)
-            api(libs.koin.compose)
-            api(libs.koin.compose.viewmodel)
-            api(libs.navigation.compose)
 
             implementation(libs.kotlinx.serialization.json)
 

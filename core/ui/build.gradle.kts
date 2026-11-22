@@ -13,8 +13,6 @@ kotlin {
             api(compose.components.uiToolingPreview)
             api(libs.compose.backhandler)
 
-            implementation(libs.androidx.lifecycle.runtimeCompose)
-
             api(libs.coil.compose)
             api(libs.coil.compose.core)
             api(libs.coil.network.ktor)

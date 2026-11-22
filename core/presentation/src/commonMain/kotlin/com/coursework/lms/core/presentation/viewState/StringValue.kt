@@ -2,9 +2,6 @@ package com.coursework.lms.core.presentation.viewState
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.jvm.JvmInline
@@ -48,17 +45,6 @@ suspend fun StringValue.resolve(): String {
             getString(resId)
         } else {
             getString(resId, *args.toTypedArray())
-        }
-    }
-}
-
-@Composable
-fun ActionWithString(stringValue: StringValue?, action: (String) -> Unit) {
-    val processedString by rememberUpdatedState(stringValue?.get())
-
-    LaunchedEffect(stringValue) {
-        processedString?.let {
-            action(it)
         }
     }
 }
