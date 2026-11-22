@@ -1,0 +1,56 @@
+package com.coursework.lms.featureBookDetails.impl.details.api
+
+import androidx.compose.runtime.Immutable
+import com.coursework.lms.core.presentation.viewState.ComposeList
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.emptyComposeList
+import com.coursework.lms.featureBookDetails.impl.common.viewState.BookReviewViewState
+import com.coursework.lms.featureBookDetails.impl.common.viewState.RatingDistributionViewState
+
+@Immutable
+internal data class BookDetailsScreenViewState(
+    val screenTitleWhileLoading: String = "",
+    val dataLoadingState: DataLoadingState = DataLoadingState.Loading,
+    val bookDetails: BookDetailsViewState? = null,
+    val ratingDistribution: RatingDistributionViewState = RatingDistributionViewState(),
+    val topReviews: ComposeList<BookReviewViewState> = emptyComposeList(),
+    val showToAllReviewsButton: Boolean = false,
+)
+
+@Immutable
+internal data class BookDetailsViewState(
+    val id: Long,
+    val title: String,
+    val subtitle: String?,
+    val description: String,
+    val authors: ComposeList<String>,
+    val publisher: String?,
+    val publicationYear: Int?,
+    val edition: String?,
+    val categories: ComposeList<String>,
+    val hasPdfVersion: Boolean,
+    val pdfUrl: String?,
+    val coverImageUrl: String?,
+    val totalCopies: Int,
+    val copiesAvailable: Int,
+    val language: String,
+    val isReferenceOnly: Boolean,
+    val isReserveButtonLoading: Boolean = false,
+    val rating: Float?,
+) {
+    val showBookButton = copiesAvailable > 0 && isReferenceOnly.not()
+}
+
+@Immutable
+internal sealed interface BookDetailsDialogState {
+
+    data class ReturnDatePickerDialog(
+        val maxDateMillis: Long = Long.MAX_VALUE,
+        val inConfirmButtonLoading: Boolean = false
+    ) : BookDetailsDialogState
+
+    data class MessageDialog(
+        val message: StringValue
+    ) : BookDetailsDialogState
+}

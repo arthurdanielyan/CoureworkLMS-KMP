@@ -22,6 +22,11 @@ internal data class VerifyCodeBody(
 )
 
 @Serializable
+internal data class LogoutBody(
+    @SerialName("refresh_token") val refreshToken: String,
+)
+
+@Serializable
 internal data class LoginBody(
     @SerialName("email") val email: String,
     @SerialName("password") val password: String,

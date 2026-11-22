@@ -1,6 +1,7 @@
 package com.coursework.lms.data.auth
 
 import com.coursework.lms.data.auth.request.LoginBody
+import com.coursework.lms.data.auth.request.LogoutBody
 import com.coursework.lms.data.auth.response.PendingRegistrationResponse
 import com.coursework.lms.data.auth.request.ResendCodeBody
 import com.coursework.lms.data.auth.request.StartRegistrationBody
@@ -31,6 +32,13 @@ internal class AuthApi(
 
     suspend fun login(body: LoginBody): TokenPairResponse {
         return post("/api/v1/auth/login", body)
+    }
+
+    suspend fun logout(body: LogoutBody) {
+        httpClient.post("/api/v1/auth/logout") {
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }
     }
 
     private suspend inline fun <reified B, reified R> post(

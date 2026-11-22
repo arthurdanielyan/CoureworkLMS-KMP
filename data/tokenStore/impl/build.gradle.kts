@@ -15,6 +15,7 @@ kotlin {
             api(projects.data.tokenStore.api)
             implementation(projects.network)
             implementation(projects.domain.common)
+            implementation(projects.domain.auth)
             implementation(projects.core.utils)
         }
     }

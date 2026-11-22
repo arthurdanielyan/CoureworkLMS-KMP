@@ -22,6 +22,7 @@ val tokenStoreModule = module {
         TokenRefresherImpl(
             httpClient = get(named(NO_AUTH_CLIENT)),
             tokenStore = get(),
+            authEventBus = get(),
         )
     }
 }

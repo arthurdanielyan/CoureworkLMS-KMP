@@ -7,8 +7,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.koin.core)
-            implementation(libs.kotlinx.serialization.json)
 
+            implementation(projects.core.decompose)
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)
@@ -16,8 +16,7 @@ kotlin {
             implementation(projects.domain.user)
             implementation(projects.domain.books)
             implementation(projects.domain.bookDetails)
-            implementation(projects.featureBookDetails)
-            implementation(projects.featureEditBook)
+            implementation(projects.root.api)
         }
     }
 }

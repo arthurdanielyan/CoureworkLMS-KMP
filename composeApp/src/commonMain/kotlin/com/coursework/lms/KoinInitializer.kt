@@ -1,14 +1,5 @@
 package com.coursework.lms
 
-import com.coursework.featureBookDetails.di.featureBookDetailsModule
-import com.coursework.featureEditBook.di.featureEditBookModule
-import com.coursework.featureFavorites.di.favouritesModule
-import com.coursework.featureHome.di.featureHomeModule
-import com.coursework.featureLogin.di.featureLoginModule
-import com.coursework.featureMyAddedBooks.di.featureMyAddedBooksModule
-import com.coursework.featureSearchBooks.di.featureSearchBooksModule
-import com.coursework.featureSignup.di.signupModule
-import com.coursework.lms.appRouter.di.appRouterModule
 import com.coursework.lms.core.presentation.books.di.coreBooksModule
 import com.coursework.lms.core.presentation.externalActivityLauncher.di.externalActivityLauncherModule
 import com.coursework.lms.data.auth.di.authDataModule
@@ -20,8 +11,17 @@ import com.coursework.lms.domain.auth.di.authDomainModule
 import com.coursework.lms.domain.bookDetails.di.bookDetailsDomainModule
 import com.coursework.lms.domain.books.di.booksDomainModule
 import com.coursework.lms.domain.user.di.userDomainModule
-import com.coursework.lms.featureRecoverPassword.di.passwordRecoveryModule
+import com.coursework.lms.featureBookDetails.di.bookDetailsModule
+import com.coursework.lms.featureEditBook.di.editBookModule
+import com.coursework.lms.featureFavorites.di.favouritesModule
+import com.coursework.lms.featureLogin.di.loginModule
+import com.coursework.lms.featureMain.impl.di.mainModule
+import com.coursework.lms.featureMyAddedBooks.di.myAddedBooksModule
+import com.coursework.lms.featureRecoverPassword.di.recoverPasswordModule
+import com.coursework.lms.featureSearchBooks.di.searchBooksModule
+import com.coursework.lms.featureSignup.di.signupModule
 import com.coursework.lms.network.httpClientModule
+import com.coursework.lms.root.impl.di.rootModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -29,7 +29,6 @@ fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
         modules(
-            appRouterModule,
             externalActivityLauncherModule,
             httpClientModule,
             tokenStoreModule,
@@ -42,15 +41,16 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             booksDomainModule,
             bookDetailsDomainModule,
             coreBooksModule,
-            featureLoginModule,
-            featureHomeModule,
-            *featureSearchBooksModule.toTypedArray(),
-            featureBookDetailsModule,
-            featureEditBookModule,
-            featureMyAddedBooksModule,
-            favouritesModule,
+            rootModule,
+            mainModule,
+            loginModule,
             signupModule,
-            passwordRecoveryModule,
+            recoverPasswordModule,
+            searchBooksModule,
+            favouritesModule,
+            myAddedBooksModule,
+            bookDetailsModule,
+            editBookModule,
         )
     }
 }

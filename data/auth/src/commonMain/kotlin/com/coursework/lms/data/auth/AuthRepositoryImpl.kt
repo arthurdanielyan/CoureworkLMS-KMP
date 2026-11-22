@@ -1,6 +1,7 @@
 package com.coursework.lms.data.auth
 
 import com.coursework.lms.data.auth.request.LoginBody
+import com.coursework.lms.data.auth.request.LogoutBody
 import com.coursework.lms.data.auth.request.ResendCodeBody
 import com.coursework.lms.data.auth.request.StartRegistrationBody
 import com.coursework.lms.data.auth.response.TokenPairResponse
@@ -55,6 +56,20 @@ internal class AuthRepositoryImpl(
         return runSuspendCatching {
             startSession(authApi.login(LoginBody(email = email, password = password)))
         }
+    }
+
+    override suspend fun isAuthenticated(): Boolean {
+        return tokenStore.getTokens() != null
+    }
+
+    override suspend fun logout() {
+        tokenStore.getTokens()?.let { tokens ->
+            runSuspendCatching {
+                authApi.logout(LogoutBody(refreshToken = tokens.refreshToken))
+            }
+        }
+        tokenStore.clear()
+        authTokenCache.clear()
     }
 
     private suspend fun startSession(tokens: TokenPairResponse) {

@@ -1,0 +1,183 @@
+package com.coursework.lms.featureBookDetails.impl.reviews.impl
+
+import com.coursework.lms.core.decompose.AppComponentContext
+import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsComponent
+import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsUiCallbacks
+import com.coursework.lms.featureBookDetails.impl.common.viewState.BookReviewViewState
+import com.coursework.lms.featureBookDetails.impl.common.viewState.RatingDistributionViewState
+import com.coursework.lms.featureBookDetails.impl.common.mapper.BookReviewViewStateMapper
+import com.coursework.lms.featureBookDetails.impl.common.mapper.RatingDistributionViewStateMapper
+import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsViewState
+import com.coursework.lms.core.paging.Pager
+import com.coursework.lms.core.presentation.filters.FilterViewState
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toDataLoadingState
+import com.coursework.lms.core.ui.resources.ic_star
+import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
+import com.coursework.lms.domain.bookDetails.usecase.GetBookRatingDistribution
+import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import lms.featurebookdetails.generated.resources.all
+import lms.featurebookdetails.generated.resources.critical
+import lms.featurebookdetails.generated.resources.positive
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
+import lms.featurebookdetails.generated.resources.Res.string as Strings
+
+internal class BookReviewsComponentImpl(
+    appComponentContext: AppComponentContext,
+    private val params: BookReviewsComponent.Params,
+    private val getBookReviewsUseCase: GetBookReviewsUseCase,
+    private val bookReviewViewStateMapper: BookReviewViewStateMapper,
+    private val getBookRatingDistribution: GetBookRatingDistribution,
+    private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
+) : BookReviewsComponent,
+    BookReviewsUiCallbacks,
+    AppComponentContext by appComponentContext {
+
+    private companion object {
+        const val ReviewsPerPage = 20
+
+        const val FILTER_ALL_ID = 1
+        const val FILTER_POSITIVE_ID = 2
+        const val FILTER_CRITICAL_ID = 3
+        const val FILTER_FIVE_ID = 4
+        const val FILTER_FOUR_ID = 5
+        const val FILTER_THREE_ID = 6
+        const val FILTER_TWO_ID = 7
+        const val FILTER_ONE_ID = 8
+    }
+
+    private val refreshEvent = MutableSharedFlow<Unit>(
+        replay = 1,
+    )
+
+    private val ratingDistribution = MutableStateFlow(RatingDistributionViewState())
+    private val reviewFilters = MutableStateFlow(getReviewFilters())
+    private val ratingDistributionLoadingState = MutableStateFlow(DataLoadingState.Loading)
+
+    override val reviewsPager = Pager<BookReview, BookReviewViewState>(
+        size = ReviewsPerPage,
+        scope = componentScope,
+        idOf = { it.id },
+        viewStateMapper = { reviews, _ -> bookReviewViewStateMapper.mapList(reviews) },
+    ) { page, size ->
+        getBookReviewsUseCase(
+            GetBookReviewsUseCase.Params(
+                bookId = params.bookId,
+                filterId = reviewFilters.value.first { it.isSelected }.id,
+                page = page,
+                size = size,
+            )
+        ).getOrThrow()
+    }
+
+    override val uiState = combine(
+        ratingDistribution,
+        reviewFilters,
+        ratingDistributionLoadingState,
+    ) { ratingDistribution, reviewFilters, dataLoadingState ->
+        BookReviewsViewState(
+            ratingDistribution = ratingDistribution,
+            reviewFilters = reviewFilters.toComposeList(),
+            ratingDistributionLoadingState = dataLoadingState,
+        )
+    }.stateInWhileSubscribed(componentScope, BookReviewsViewState())
+
+    override val uiCallbacks = this
+
+    init {
+        getRatingDistribution()
+        refreshEvent.tryEmit(Unit)
+    }
+
+    private fun getReviewFilters(): List<FilterViewState> {
+        return buildList {
+            add(
+                FilterViewState(
+                    id = FILTER_ALL_ID,
+                    displayName = StringValue.StringResource(Strings.all),
+                    isSelected = true,
+                )
+            )
+            add(
+                FilterViewState(
+                    id = FILTER_POSITIVE_ID,
+                    displayName = StringValue.StringResource(Strings.positive),
+                    isSelected = false,
+                )
+            )
+            add(
+                FilterViewState(
+                    id = FILTER_CRITICAL_ID,
+                    displayName = StringValue.StringResource(Strings.critical),
+                    isSelected = false,
+                )
+            )
+            (5 downTo 1).forEach { star ->
+                add(
+                    FilterViewState(
+                        id = star.getStarFilterId(),
+                        displayName = StringValue.RawString(star.toString()),
+                        isSelected = false,
+                        leadingIconResId = CoreDrawables.ic_star,
+                    )
+                )
+            }
+        }
+    }
+
+    private fun Int.getStarFilterId(): Int {
+        return when (this) {
+            1 -> FILTER_ONE_ID
+            2 -> FILTER_TWO_ID
+            3 -> FILTER_THREE_ID
+            4 -> FILTER_FOUR_ID
+            else -> FILTER_FIVE_ID
+        }
+    }
+
+    private fun getRatingDistribution() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                getBookRatingDistribution(params.bookId)
+                    .onSuccess { result ->
+                        ratingDistribution.update {
+                            ratingDistributionViewStateMapper.map(result)
+                        }
+                        ratingDistributionLoadingState.update { DataLoadingState.Success }
+                    }
+                    .onFailure { throwable ->
+                        ratingDistributionLoadingState.update { throwable.toDataLoadingState() }
+                    }
+            }
+        }
+    }
+
+
+    override fun onSelectReviewFilter(filter: FilterViewState) {
+        reviewFilters.update {
+            it.map { reviewFilter ->
+                reviewFilter.copy(isSelected = reviewFilter.id == filter.id)
+            }
+        }
+        reviewsPager.invalidate()
+    }
+
+    override fun onBackClick() {
+        appRouter.pop()
+    }
+
+    override fun onRefresh() {
+        refreshEvent.tryEmit(Unit)
+        reviewsPager.invalidate()
+    }
+}

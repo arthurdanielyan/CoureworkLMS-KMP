@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.jvm.JvmInline
 
@@ -38,6 +39,17 @@ sealed interface StringValue {
 
     @Composable
     fun get(): String
+}
+
+suspend fun StringValue.resolve(): String {
+    return when (this) {
+        is StringValue.RawString -> value
+        is StringValue.StringResource -> if (args.isEmpty()) {
+            getString(resId)
+        } else {
+            getString(resId, *args.toTypedArray())
+        }
+    }
 }
 
 @Composable

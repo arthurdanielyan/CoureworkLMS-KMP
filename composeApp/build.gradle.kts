@@ -13,7 +13,7 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_17)
         }
     }
-    
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -23,11 +23,13 @@ kotlin {
             isStatic = true
         }
     }
-    
+
     sourceSets {
         androidMain.dependencies {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.splashscreen)
+            implementation(libs.koin.android)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -36,10 +38,11 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
-            implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.filekit.dialogs)
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
 
+            implementation(projects.core.decompose)
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)
@@ -53,8 +56,10 @@ kotlin {
             implementation(projects.domain.user)
             implementation(projects.domain.books)
             implementation(projects.domain.bookDetails)
+            implementation(projects.root.api)
+            implementation(projects.root.impl)
+            implementation(projects.featureMain.impl)
             implementation(projects.featureLogin)
-            implementation(projects.featureHome)
             implementation(projects.featureSearchBooks)
             implementation(projects.featureBookDetails)
             implementation(projects.featureEditBook)
@@ -71,20 +76,19 @@ tasks.register("packForXcode") {
     dependsOn("linkDebugFrameworkIosArm64", "linkDebugFrameworkIosSimulatorArm64")
 
     doLast {
-        val targetDir = buildDir.resolve("xcode-frameworks")
+        val targetDir = layout.buildDirectory.dir("xcode-frameworks").get().asFile
         targetDir.mkdirs()
 
         copy {
-            from(buildDir.resolve("bin/iosArm64/debugFramework/ComposeApp.framework"))
+            from(layout.buildDirectory.dir("bin/iosArm64/debugFramework/ComposeApp.framework"))
             into(targetDir)
         }
         copy {
-            from(buildDir.resolve("bin/iosSimulatorArm64/debugFramework/ComposeApp.framework"))
+            from(layout.buildDirectory.dir("bin/iosSimulatorArm64/debugFramework/ComposeApp.framework"))
             into(targetDir)
         }
     }
 }
-
 
 android {
     namespace = "com.coursework.lms"
@@ -118,4 +122,3 @@ android {
 dependencies {
     debugImplementation(compose.uiTooling)
 }
-
