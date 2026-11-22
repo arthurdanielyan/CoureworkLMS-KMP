@@ -135,7 +135,9 @@ internal class RootComponentImpl(
         componentScope.launch {
             if (isAuthenticatedUseCase()) {
                 withTimeoutOrNull(USER_TYPE_TIMEOUT) { refreshUserTypeUseCase() }
-                stackNavigation.replaceAll(RootScreenConfig.MainConfig)
+                if (isAuthenticatedUseCase()) {
+                    stackNavigation.replaceAll(RootScreenConfig.MainConfig)
+                }
             }
             delay(SPLASH_TIMEOUT)
             _uiState.update { it.copy(showSplash = false) }
