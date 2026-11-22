@@ -2,6 +2,7 @@ rootProject.name = "LMS"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    includeBuild("gradlePlugins")
     repositories {
         google {
             mavenContent {
