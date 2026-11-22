@@ -57,6 +57,16 @@ internal fun BookDetailsDialog(
             )
         }
 
+        is BookDetailsDialogState.ReviewSheet -> {
+            ReviewSheet(
+                state = dialogState,
+                onStarsChange = callbacks::onReviewStarsChange,
+                onTextChange = callbacks::onReviewTextChange,
+                onSaveClick = callbacks::onSaveReviewClick,
+                onDismiss = callbacks::onDismissDialog,
+            )
+        }
+
         null -> Unit
     }
 }

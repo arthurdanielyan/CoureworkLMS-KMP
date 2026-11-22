@@ -11,5 +11,6 @@ data class BookViewState(
     val authors: ComposeList<String>,
     val publisher: String?,
     val hasPdfVersion: Boolean,
-    val rating: Float,
+    val rating: Float?,
+    val coverImageUrl: String?,
 )

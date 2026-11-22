@@ -18,5 +18,8 @@ kotlin {
             implementation(projects.domain.bookDetails)
             implementation(projects.root.api)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }

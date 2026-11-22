@@ -18,8 +18,8 @@ import com.coursework.lms.core.ui.resources.ic_star
 import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
-import com.coursework.lms.domain.bookDetails.usecase.GetBookRatingDistribution
 import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
+import com.coursework.lms.domain.bookDetails.usecase.GetReviewSummaryUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -37,7 +37,7 @@ internal class BookReviewsComponentImpl(
     private val params: BookReviewsComponent.Params,
     private val getBookReviewsUseCase: GetBookReviewsUseCase,
     private val bookReviewViewStateMapper: BookReviewViewStateMapper,
-    private val getBookRatingDistribution: GetBookRatingDistribution,
+    private val getReviewSummaryUseCase: GetReviewSummaryUseCase,
     private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
 ) : BookReviewsComponent,
     BookReviewsUiCallbacks,
@@ -45,15 +45,6 @@ internal class BookReviewsComponentImpl(
 
     private companion object {
         const val ReviewsPerPage = 20
-
-        const val FILTER_ALL_ID = 1
-        const val FILTER_POSITIVE_ID = 2
-        const val FILTER_CRITICAL_ID = 3
-        const val FILTER_FIVE_ID = 4
-        const val FILTER_FOUR_ID = 5
-        const val FILTER_THREE_ID = 6
-        const val FILTER_TWO_ID = 7
-        const val FILTER_ONE_ID = 8
     }
 
     private val refreshEvent = MutableSharedFlow<Unit>(
@@ -73,7 +64,7 @@ internal class BookReviewsComponentImpl(
         getBookReviewsUseCase(
             GetBookReviewsUseCase.Params(
                 bookId = params.bookId,
-                filterId = reviewFilters.value.first { it.isSelected }.id,
+                stars = reviewFilterStars(reviewFilters.value.first { it.isSelected }.id),
                 page = page,
                 size = size,
             )
@@ -103,21 +94,21 @@ internal class BookReviewsComponentImpl(
         return buildList {
             add(
                 FilterViewState(
-                    id = FILTER_ALL_ID,
+                    id = ReviewFilterIds.ALL,
                     displayName = StringValue.StringResource(Strings.all),
                     isSelected = true,
                 )
             )
             add(
                 FilterViewState(
-                    id = FILTER_POSITIVE_ID,
+                    id = ReviewFilterIds.POSITIVE,
                     displayName = StringValue.StringResource(Strings.positive),
                     isSelected = false,
                 )
             )
             add(
                 FilterViewState(
-                    id = FILTER_CRITICAL_ID,
+                    id = ReviewFilterIds.CRITICAL,
                     displayName = StringValue.StringResource(Strings.critical),
                     isSelected = false,
                 )
@@ -125,7 +116,7 @@ internal class BookReviewsComponentImpl(
             (5 downTo 1).forEach { star ->
                 add(
                     FilterViewState(
-                        id = star.getStarFilterId(),
+                        id = ReviewFilterIds.forStars(star),
                         displayName = StringValue.RawString(star.toString()),
                         isSelected = false,
                         leadingIconResId = CoreDrawables.ic_star,
@@ -135,20 +126,10 @@ internal class BookReviewsComponentImpl(
         }
     }
 
-    private fun Int.getStarFilterId(): Int {
-        return when (this) {
-            1 -> FILTER_ONE_ID
-            2 -> FILTER_TWO_ID
-            3 -> FILTER_THREE_ID
-            4 -> FILTER_FOUR_ID
-            else -> FILTER_FIVE_ID
-        }
-    }
-
     private fun getRatingDistribution() {
         componentScope.launch {
             refreshEvent.collectLatest {
-                getBookRatingDistribution(params.bookId)
+                getReviewSummaryUseCase(params.bookId)
                     .onSuccess { result ->
                         ratingDistribution.update {
                             ratingDistributionViewStateMapper.map(result)

@@ -5,6 +5,7 @@ data class SearchFilters(
     val publicationYear: Int? = null,
     val selectedCategoryIds: List<Int> = emptyList(),
     val selectedLanguageIds: List<Int> = emptyList(),
-    val selectedAvailabilityIds: List<Int> = emptyList(),
-    val selectedTeacherIds: List<Int> = emptyList(),
+    val isAvailable: Boolean? = null,
+    val selectedOwnerIds: List<Int> = emptyList(),
+    val includeUniversityBooks: Boolean = false,
 )

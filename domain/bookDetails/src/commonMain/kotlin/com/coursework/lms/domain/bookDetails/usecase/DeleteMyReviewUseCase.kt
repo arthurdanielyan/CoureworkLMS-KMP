@@ -1,13 +1,12 @@
 package com.coursework.lms.domain.bookDetails.usecase
 
 import com.coursework.lms.domain.bookDetails.repository.BookDetailsRepository
-import com.coursework.lms.domain.common.model.NamedItem
 
-class GetTeachers(
+class DeleteMyReviewUseCase(
     private val repository: BookDetailsRepository,
 ) {
 
-    suspend operator fun invoke(): Result<List<NamedItem>> {
-        return repository.getTeachers()
+    suspend operator fun invoke(bookId: Long): Result<Unit> {
+        return repository.deleteMyReview(bookId)
     }
 }

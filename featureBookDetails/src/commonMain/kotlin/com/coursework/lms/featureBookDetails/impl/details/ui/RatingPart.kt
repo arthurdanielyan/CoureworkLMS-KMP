@@ -33,7 +33,9 @@ import lms.featurebookdetails.generated.resources.Res.string as Strings
 internal fun LazyListScope.ratingPart(
     ratingDistribution: RatingDistributionViewState,
     topReviews: ComposeList<BookReviewViewState>,
+    showToAllReviewsButton: Boolean,
     onToAllReviewsClick: () -> Unit,
+    beforeReviews: LazyListScope.() -> Unit,
 ) {
     item("rating_distribution_block") {
         SpacerHeight(16.dp)
@@ -47,6 +49,7 @@ internal fun LazyListScope.ratingPart(
             showTitle = true,
         )
     }
+    beforeReviews()
     items(
         items = topReviews,
         key = { it.id }
@@ -58,12 +61,13 @@ internal fun LazyListScope.ratingPart(
             review = it,
         )
     }
-    item {
-        SpacerHeight(16.dp)
-        ToReviewsButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onToAllReviewsClick,
-        )
+    if (showToAllReviewsButton) {
+        item("to_reviews") {
+            ToReviewsButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onToAllReviewsClick,
+            )
+        }
     }
 }
 

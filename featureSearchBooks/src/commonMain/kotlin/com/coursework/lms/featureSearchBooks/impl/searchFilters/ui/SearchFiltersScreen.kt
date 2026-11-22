@@ -123,9 +123,9 @@ private fun SearchFiltersContent(
         SpacerHeight(32.dp)
         FilterSection(
             title = stringResource(Strings.added_by),
-            filters = state.topTeachers,
-            onFilterSelect = callbacks::onSelectTeacher,
-            onShowAllClick = callbacks::onShowAllTeachersClick,
+            filters = state.topOwners,
+            onFilterSelect = callbacks::onSelectOwner,
+            onShowAllClick = callbacks::onShowAllOwnersClick,
             showShowAllButton = true,
         )
     }

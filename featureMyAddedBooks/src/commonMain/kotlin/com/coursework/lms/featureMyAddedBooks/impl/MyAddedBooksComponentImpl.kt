@@ -8,7 +8,7 @@ import com.coursework.lms.core.presentation.viewState.DataLoadingState
 import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.domain.books.model.Book
-import com.coursework.lms.domain.books.usecase.GetMyAddedBooks
+import com.coursework.lms.domain.books.usecase.GetMyBooksUseCase
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksUiCallbacks
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksViewState
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.mapLatest
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class MyAddedBooksComponentImpl(
     appComponentContext: AppComponentContext,
-    private val getMyAddedBooks: GetMyAddedBooks,
+    private val getMyBooks: GetMyBooksUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
 ) : MyAddedBooksComponent,
     MyAddedBooksUiCallbacks,
@@ -47,7 +47,7 @@ internal class MyAddedBooksComponentImpl(
         idOf = { it.id },
         viewStateMapper = { books, _ -> bookViewStateMapper.mapList(books) },
     ) { page, size ->
-        getMyAddedBooks(GetMyAddedBooks.Params(page = page, size = size)).getOrThrow()
+        getMyBooks(GetMyBooksUseCase.Params(page = page, size = size)).getOrThrow()
     }
 
     override fun onRefresh() {

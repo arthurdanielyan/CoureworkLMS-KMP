@@ -30,14 +30,14 @@ internal class EditBookViewStateMapper
                 )
             }.toComposeList(),
             bookPdf = BookPdfViewState(
-                pdfUrl = from.pdfUrl.toString(),
-                displayName = from.pdfTitle.toString(),
+                pdfUrl = from.pdfUrl.orEmpty(),
+                displayName = from.pdfUrl?.substringAfterLast('/').orEmpty(),
             ),
             coverImage = CoverImageViewState(
-                url = from.coverImageUrl.toString(),
+                url = from.coverImageUrl.orEmpty(),
             ),
             totalCopiesInput = from.totalCopies.toString(),
-            isReferenceOnlyChecked = from.isReferenceOnly,
+            isReferenceOnlyChecked = false,
         )
     }
 }

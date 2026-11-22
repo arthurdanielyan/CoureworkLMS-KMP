@@ -9,7 +9,6 @@
     <string name="total_copies">Total copies</string>
     <string name="available_copies">Available copies</string>
     <string name="no_available_copies">No copies available</string>
-    <string name="reference_only_message">This book is reference only</string>
     <string name="download_pdf">Download PDF</string>
     <string name="book_details">Book Details</string>
     <string name="reserve">Reserve</string>
@@ -22,4 +21,13 @@
     <string name="positive">Positive</string>
     <string name="critical">Critical</string>
     <string name="all">All</string>
+    <string name="rate_this_book">Rate this book</string>
+    <string name="your_review">Your review</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="deleted_user">Deleted user</string>
+    <string name="review_text_hint">Share what you thought (optional)</string>
+    <string name="added_by">Added by</string>
+    <string name="university">University</string>
 </resources>

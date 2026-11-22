@@ -16,6 +16,7 @@ class BookViewStateMapper : Mapper<Book, BookViewState> {
             publisher = from.publisher,
             hasPdfVersion = from.hasPdfVersion,
             rating = from.rating,
+            coverImageUrl = from.coverImageUrl,
         )
     }
 }

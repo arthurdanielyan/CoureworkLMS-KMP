@@ -14,6 +14,6 @@ internal interface SearchFiltersUiCallbacks {
     fun onSelectLanguage(languageFilter: FilterViewState)
     fun onShowAllLanguagesClick()
     fun onSelectAvailability(availabilityFilter: FilterViewState)
-    fun onSelectTeacher(availabilityFilter: FilterViewState)
-    fun onShowAllTeachersClick()
+    fun onSelectOwner(ownerFilter: FilterViewState)
+    fun onShowAllOwnersClick()
 }

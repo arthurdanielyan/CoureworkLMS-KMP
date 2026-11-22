@@ -34,10 +34,14 @@ val bookDetailsModule = module {
                 getMaxReservationDate = get(),
                 reserveBookUseCase = get(),
                 bookDetailsViewStateMapper = get(),
-                getBookRatingDistribution = get(),
+                getReviewSummaryUseCase = get(),
                 ratingDistributionViewStateMapper = get(),
                 getBookReviewsUseCase = get(),
                 bookReviewViewStateMapper = get(),
+                setFavouriteUseCase = get(),
+                saveMyReviewUseCase = get(),
+                deleteMyReviewUseCase = get(),
+                snackbarMessageSender = get(),
             )
         }
     }
@@ -49,7 +53,7 @@ val bookDetailsModule = module {
                 params = params,
                 getBookReviewsUseCase = get(),
                 bookReviewViewStateMapper = get(),
-                getBookRatingDistribution = get(),
+                getReviewSummaryUseCase = get(),
                 ratingDistributionViewStateMapper = get(),
             )
         }

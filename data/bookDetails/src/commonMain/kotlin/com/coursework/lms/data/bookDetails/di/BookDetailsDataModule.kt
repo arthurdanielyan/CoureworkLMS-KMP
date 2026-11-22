@@ -1,20 +1,20 @@
 package com.coursework.lms.data.bookDetails.di
 
-import com.coursework.lms.data.bookDetails.DummyBookDetailsRepository
-import com.coursework.lms.data.bookDetails.mapper.NamedItemResponseMapper
-import com.coursework.lms.data.bookDetails.mapper.ReserveBookResponseMapper
+import com.coursework.lms.data.bookDetails.BookDetailsApi
+import com.coursework.lms.data.bookDetails.BookDetailsRepositoryImpl
 import com.coursework.lms.domain.bookDetails.repository.BookDetailsRepository
-import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
 val bookDetailsDataModule = module {
-    single<BookDetailsRepository> {
-        DummyBookDetailsRepository(
-            namedItemResponseMapper = get(),
-            reserveBookResponseMapper = get(),
+    factory {
+        BookDetailsApi(
+            httpClient = get(),
         )
     }
 
-    factoryOf(::NamedItemResponseMapper)
-    factoryOf(::ReserveBookResponseMapper)
+    single<BookDetailsRepository> {
+        BookDetailsRepositoryImpl(
+            bookDetailsApi = get(),
+        )
+    }
 }

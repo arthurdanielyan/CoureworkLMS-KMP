@@ -9,7 +9,7 @@ val favouritesModule = module {
         FavouritesComponent.Factory { appComponentContext ->
             FavouritesComponentImpl(
                 appComponentContext = appComponentContext,
-                getMyAddedBooks = get(),
+                getFavourites = get(),
                 bookViewStateMapper = get(),
             )
         }

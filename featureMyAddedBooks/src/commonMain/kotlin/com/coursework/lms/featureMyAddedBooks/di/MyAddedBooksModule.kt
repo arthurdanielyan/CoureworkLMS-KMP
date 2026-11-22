@@ -9,7 +9,7 @@ val myAddedBooksModule = module {
         MyAddedBooksComponent.Factory { appComponentContext ->
             MyAddedBooksComponentImpl(
                 appComponentContext = appComponentContext,
-                getMyAddedBooks = get(),
+                getMyBooks = get(),
                 bookViewStateMapper = get(),
             )
         }

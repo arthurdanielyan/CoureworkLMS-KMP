@@ -7,5 +7,8 @@ data class Book(
     val authors: List<String>,
     val publisher: String?,
     val hasPdfVersion: Boolean,
-    val rating: Float,
+    val rating: Float?,
+    val coverImageUrl: String?,
+    val isAvailable: Boolean,
+    val isFavourite: Boolean,
 )

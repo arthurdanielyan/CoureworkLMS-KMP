@@ -12,13 +12,17 @@ data class BookDetails(
     val publicationYear: Int?,
     val edition: String?,
     val categories: List<NamedItem>,
-    val hasPdfVersion: Boolean,
+    val language: String?,
+    val owner: NamedItem?,
     val pdfUrl: String?,
-    val pdfTitle: String?,
     val coverImageUrl: String?,
     val totalCopies: Int,
     val copiesAvailable: Int,
-    val language: String,
-    val isReferenceOnly: Boolean,
+    val isAvailable: Boolean,
+    val maxLoanDays: Int,
+    val isFavourite: Boolean,
     val rating: Float?,
-)
+) {
+    val hasPdfVersion: Boolean
+        get() = pdfUrl != null
+}

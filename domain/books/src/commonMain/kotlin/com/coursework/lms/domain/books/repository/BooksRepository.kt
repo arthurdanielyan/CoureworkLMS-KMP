@@ -14,7 +14,11 @@ interface BooksRepository {
         size: Int,
     ): Result<PagingResult<Book>>
 
-    fun downloadPdf(book: BookDetails): Result<Unit>
+    suspend fun getMyBooks(page: Int, size: Int): Result<PagingResult<Book>>
 
-    suspend fun getMyAddedBooks(page: Int, size: Int): Result<PagingResult<Book>>
+    suspend fun getFavourites(page: Int, size: Int): Result<PagingResult<Book>>
+
+    suspend fun setFavourite(bookId: Long, isFavourite: Boolean): Result<Unit>
+
+    fun downloadPdf(book: BookDetails): Result<Unit>
 }

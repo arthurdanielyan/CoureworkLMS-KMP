@@ -7,5 +7,6 @@
     <string name="available">Available</string>
     <string name="unavailable">Unavailable</string>
     <string name="added_by">Added by</string>
+    <string name="university">University</string>
     <string name="filters">Filters</string>
 </resources>

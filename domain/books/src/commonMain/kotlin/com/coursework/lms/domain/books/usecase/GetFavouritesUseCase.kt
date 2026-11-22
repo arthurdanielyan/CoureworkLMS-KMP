@@ -4,8 +4,8 @@ import com.coursework.lms.core.paging.PagingResult
 import com.coursework.lms.domain.books.model.Book
 import com.coursework.lms.domain.books.repository.BooksRepository
 
-class GetMyAddedBooks(
-    private var repository: BooksRepository
+class GetFavouritesUseCase(
+    private val repository: BooksRepository
 ) {
 
     data class Params(
@@ -14,6 +14,6 @@ class GetMyAddedBooks(
     )
 
     suspend operator fun invoke(params: Params): Result<PagingResult<Book>> {
-        return repository.getMyAddedBooks(page = params.page, size = params.size)
+        return repository.getFavourites(page = params.page, size = params.size)
     }
 }

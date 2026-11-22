@@ -1,9 +1,11 @@
 package com.coursework.lms.core.presentation.books.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,8 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.coursework.lms.core.ui.AsyncImage
 import com.coursework.lms.core.ui.IconButton
 import com.coursework.lms.core.ui.SingleStarRating
 import com.coursework.lms.core.ui.SpacerWidth
@@ -65,6 +69,8 @@ internal fun BookItem(
                 start = 16.dp,
             ),
     ) {
+        BookCover(url = book.coverImageUrl)
+        SpacerWidth(12.dp)
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -81,9 +87,9 @@ internal fun BookItem(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                RatingBlock(
-                    rating = book.rating,
-                )
+                book.rating?.let { rating ->
+                    RatingBlock(rating = rating)
+                }
             }
 
             book.subtitle?.let {
@@ -203,6 +209,26 @@ private fun BookDetailActions(
                     isActionsExpanded = false
                     onRemoveClick()
                 }
+            )
+        }
+    }
+}
+
+@Composable
+private fun BookCover(url: String?) {
+    val shape = MaterialTheme.shapes.small
+    Box(
+        modifier = Modifier
+            .size(width = 56.dp, height = 80.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant, shape),
+    ) {
+        if (url != null) {
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
             )
         }
     }

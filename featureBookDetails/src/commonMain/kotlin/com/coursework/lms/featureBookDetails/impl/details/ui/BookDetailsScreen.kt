@@ -25,10 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -65,9 +62,11 @@ import lms.featurebookdetails.generated.resources.edition
 import lms.featurebookdetails.generated.resources.no_available_copies
 import lms.featurebookdetails.generated.resources.published_by
 import lms.featurebookdetails.generated.resources.published_in
-import lms.featurebookdetails.generated.resources.reference_only_message
+import lms.featurebookdetails.generated.resources.added_by
 import lms.featurebookdetails.generated.resources.reserve
 import lms.featurebookdetails.generated.resources.total_copies
+import lms.featurebookdetails.generated.resources.university
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -159,28 +158,25 @@ private fun BookDetailsContent(
     ) {
         bookDetailsContent(
             state = state,
-            onDownloadPdfClick = callbacks::onDownloadPdfClick,
-            onReserveBookClick = callbacks::onReserveClick,
-            onToReviewsClick = callbacks::onToReviewsClick,
+            callbacks = callbacks,
         )
     }
 }
 
 private fun LazyListScope.bookDetailsContent(
     state: BookDetailsScreenViewState,
-    onDownloadPdfClick: () -> Unit,
-    onReserveBookClick: () -> Unit,
-    onToReviewsClick: () -> Unit
+    callbacks: BookDetailsUiCallbacks,
 ) {
     val bookDetails = state.bookDetails ?: return
-    if (bookDetails.hasPdfVersion) {
-        item("action_buttons") {
-            ActionButtons(
-                onDownloadPdfClick = onDownloadPdfClick,
-                showReserveButton = bookDetails.showBookButton,
-                onReserveBookClick = onReserveBookClick
-            )
-        }
+    item("action_buttons") {
+        ActionButtons(
+            showDownloadButton = bookDetails.hasPdfVersion,
+            onDownloadPdfClick = callbacks::onDownloadPdfClick,
+            showReserveButton = bookDetails.showBookButton,
+            onReserveBookClick = callbacks::onReserveClick,
+            isFavourite = bookDetails.isFavourite,
+            onFavouriteClick = callbacks::onFavouriteClick,
+        )
     }
     detailsPart(
         bookDetails = bookDetails
@@ -188,26 +184,41 @@ private fun LazyListScope.bookDetailsContent(
     ratingPart(
         ratingDistribution = state.ratingDistribution,
         topReviews = state.topReviews,
-        onToAllReviewsClick = onToReviewsClick
+        showToAllReviewsButton = state.showToAllReviewsButton,
+        onToAllReviewsClick = callbacks::onToReviewsClick,
+        beforeReviews = {
+            myReviewPart(
+                myReview = state.myReview,
+                onRateClick = callbacks::onRateClick,
+                onEditClick = callbacks::onEditMyReviewClick,
+                onDeleteClick = callbacks::onDeleteMyReviewClick,
+            )
+        },
     )
 }
 
 @Composable
 private fun ActionButtons(
+    showDownloadButton: Boolean,
     onDownloadPdfClick: () -> Unit,
     showReserveButton: Boolean,
     onReserveBookClick: () -> Unit,
+    isFavourite: Boolean,
+    onFavouriteClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
+            .fillMaxWidth()
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PrimaryButton(
-            text = stringResource(Strings.download_pdf),
-            onClick = onDownloadPdfClick
-        )
+        if (showDownloadButton) {
+            PrimaryButton(
+                text = stringResource(Strings.download_pdf),
+                onClick = onDownloadPdfClick
+            )
+        }
         if (showReserveButton) {
             PrimaryButton(
                 text = stringResource(Strings.reserve),
@@ -215,9 +226,6 @@ private fun ActionButtons(
             )
         }
         Spacer(Modifier.weight(1f))
-        var isFavourite by rememberSaveable {
-            mutableStateOf(false)
-        }
         AnimatedContent(
             targetState = isFavourite,
             transitionSpec = {
@@ -234,9 +242,7 @@ private fun ActionButtons(
                 ),
                 iconSize = 28.dp,
                 contentDescription = null,
-                onClick = {
-                    isFavourite = !isFavourite
-                },
+                onClick = onFavouriteClick,
                 tint = Color.Unspecified // TODO: add favourite color
             )
         }
@@ -246,17 +252,6 @@ private fun ActionButtons(
 private fun LazyListScope.detailsPart(
     bookDetails: BookDetailsViewState
 ) {
-    if (bookDetails.isReferenceOnly) {
-        item("is_ref_only") {
-            Text(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp),
-                text = stringResource(Strings.reference_only_message),
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.titleLarge,
-            )
-        }
-    }
     if (bookDetails.subtitle?.isNotBlank() == true) {
         item("subtitle") {
             Text(
@@ -275,7 +270,7 @@ private fun LazyListScope.detailsPart(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = bookDetails.rating.toString(),
+                    text = formatRating(bookDetails.rating),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.headlineLarge,
                 )
@@ -350,7 +345,7 @@ private fun LazyListScope.detailsPart(
             modifier = Modifier
                 .padding(horizontal = 16.dp),
             text = if (bookDetails.copiesAvailable > 0) {
-                "${stringResource(Strings.available_copies)} ${bookDetails.totalCopies}"
+                "${stringResource(Strings.available_copies)} ${bookDetails.copiesAvailable}"
             } else {
                 stringResource(Strings.no_available_copies)
             },
@@ -358,12 +353,25 @@ private fun LazyListScope.detailsPart(
             style = MaterialTheme.typography.titleLarge,
         )
     }
-    item("language") {
+    if (bookDetails.language != null) {
+        item("language") {
+            BookDetailBlock(
+                title = stringResource(CoreStrings.language),
+                detail = bookDetails.language,
+            )
+        }
+    }
+    item("owner") {
         BookDetailBlock(
-            title = stringResource(CoreStrings.language),
-            detail = bookDetails.language,
+            title = stringResource(Strings.added_by),
+            detail = bookDetails.owner ?: stringResource(Strings.university),
         )
     }
+}
+
+private fun formatRating(rating: Float): String {
+    val tenths = (rating * 10).roundToInt()
+    return "${tenths / 10}.${tenths % 10}"
 }
 
 @Composable

@@ -19,19 +19,21 @@ internal fun ReviewItem(
         modifier = modifier,
     ) {
         Text(
-            text = review.username,
+            text = review.authorName.get(),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium,
         )
         SpacerHeight(2.dp)
         FiveStarsRating(
-            rating = review.rating.toFloat(),
+            rating = review.stars.toFloat(),
         )
-        SpacerHeight(8.dp)
-        Text(
-            text = review.review,
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        review.text?.let { text ->
+            SpacerHeight(8.dp)
+            Text(
+                text = text,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }

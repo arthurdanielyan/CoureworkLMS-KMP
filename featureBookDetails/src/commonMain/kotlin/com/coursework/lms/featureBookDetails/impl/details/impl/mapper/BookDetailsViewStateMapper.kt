@@ -1,9 +1,9 @@
 package com.coursework.lms.featureBookDetails.impl.details.impl.mapper
 
 import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.utils.Mapper
 import com.coursework.lms.domain.bookDetails.model.BookDetails
 import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsViewState
-import com.coursework.lms.core.utils.Mapper
 
 internal class BookDetailsViewStateMapper : Mapper<BookDetails, BookDetailsViewState> {
 
@@ -24,7 +24,8 @@ internal class BookDetailsViewStateMapper : Mapper<BookDetails, BookDetailsViewS
             totalCopies = from.totalCopies,
             copiesAvailable = from.copiesAvailable,
             language = from.language,
-            isReferenceOnly = from.isReferenceOnly,
+            owner = from.owner?.displayName,
+            isFavourite = from.isFavourite,
             rating = from.rating,
         )
     }

@@ -12,4 +12,11 @@ internal interface BookDetailsUiCallbacks {
     fun onDismissDialog()
     fun onConfirmDate(dateMillis: Long)
     fun onRefresh()
+    fun onFavouriteClick()
+    fun onRateClick(stars: Int)
+    fun onEditMyReviewClick()
+    fun onDeleteMyReviewClick()
+    fun onReviewStarsChange(stars: Int)
+    fun onReviewTextChange(text: String)
+    fun onSaveReviewClick()
 }

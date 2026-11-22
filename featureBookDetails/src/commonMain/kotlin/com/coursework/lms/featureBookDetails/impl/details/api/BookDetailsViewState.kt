@@ -16,6 +16,7 @@ internal data class BookDetailsScreenViewState(
     val ratingDistribution: RatingDistributionViewState = RatingDistributionViewState(),
     val topReviews: ComposeList<BookReviewViewState> = emptyComposeList(),
     val showToAllReviewsButton: Boolean = false,
+    val myReview: BookReviewViewState? = null,
 )
 
 @Immutable
@@ -34,12 +35,13 @@ internal data class BookDetailsViewState(
     val coverImageUrl: String?,
     val totalCopies: Int,
     val copiesAvailable: Int,
-    val language: String,
-    val isReferenceOnly: Boolean,
+    val language: String?,
+    val owner: String?,
+    val isFavourite: Boolean,
     val isReserveButtonLoading: Boolean = false,
     val rating: Float?,
 ) {
-    val showBookButton = copiesAvailable > 0 && isReferenceOnly.not()
+    val showBookButton = copiesAvailable > 0
 }
 
 @Immutable
@@ -53,4 +55,12 @@ internal sealed interface BookDetailsDialogState {
     data class MessageDialog(
         val message: StringValue
     ) : BookDetailsDialogState
+
+    data class ReviewSheet(
+        val stars: Int,
+        val text: String,
+        val isSaving: Boolean = false,
+    ) : BookDetailsDialogState {
+        val canSave = stars in 1..5 && !isSaving
+    }
 }

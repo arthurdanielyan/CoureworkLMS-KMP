@@ -41,7 +41,7 @@ val searchBooksModule = module {
                 onApply = onApply,
                 getCategories = get(),
                 getLanguages = get(),
-                getTeachers = get(),
+                getOwners = get(),
                 filterViewStateMapper = get(),
                 searchFiltersResultMapper = get(),
             )

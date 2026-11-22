@@ -10,7 +10,7 @@ class GetBookReviewsUseCase(
 
     data class Params(
         val bookId: Long,
-        val filterId: Int? = null,
+        val stars: List<Int> = emptyList(),
         val page: Int,
         val size: Int,
     )
@@ -18,6 +18,7 @@ class GetBookReviewsUseCase(
     suspend operator fun invoke(params: Params): Result<PagingResult<BookReview>> {
         return repository.getReviews(
             bookId = params.bookId,
+            stars = params.stars,
             page = params.page,
             size = params.size,
         )

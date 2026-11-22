@@ -8,7 +8,8 @@ import com.coursework.lms.core.presentation.viewState.DataLoadingState
 import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.domain.books.model.Book
-import com.coursework.lms.domain.books.usecase.GetMyAddedBooks
+import com.arkivanov.essenty.lifecycle.doOnResume
+import com.coursework.lms.domain.books.usecase.GetFavouritesUseCase
 import com.coursework.lms.featureFavorites.api.FavouritesComponent
 import com.coursework.lms.featureFavorites.api.FavouritesUiCallbacks
 import com.coursework.lms.featureFavorites.api.FavouritesViewState
@@ -20,7 +21,7 @@ import kotlinx.coroutines.flow.mapLatest
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class FavouritesComponentImpl(
     appComponentContext: AppComponentContext,
-    private val getMyAddedBooks: GetMyAddedBooks,
+    private val getFavourites: GetFavouritesUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
 ) : FavouritesComponent,
     FavouritesUiCallbacks,
@@ -47,7 +48,18 @@ internal class FavouritesComponentImpl(
         idOf = { it.id },
         viewStateMapper = { books, _ -> bookViewStateMapper.mapList(books) },
     ) { page, size ->
-        getMyAddedBooks(GetMyAddedBooks.Params(page = page, size = size)).getOrThrow()
+        getFavourites(GetFavouritesUseCase.Params(page = page, size = size)).getOrThrow()
+    }
+
+    init {
+        var isFirstResume = true
+        lifecycle.doOnResume {
+            if (isFirstResume) {
+                isFirstResume = false
+            } else {
+                booksPager.refreshLoadedPages()
+            }
+        }
     }
 
     override fun onRefresh() {
