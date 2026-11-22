@@ -2,13 +2,13 @@ package com.coursework.featureBookDetails.detailsScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.viewState.DataLoadingState
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.getErrorMessage
-import com.coursework.corePresentation.viewState.toComposeList
-import com.coursework.corePresentation.viewState.toDataLoadingState
-import com.coursework.corePresentation.viewState.zipLoadingStates
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.getErrorMessage
+import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toDataLoadingState
+import com.coursework.lms.core.presentation.viewState.zipLoadingStates
 import com.coursework.domain.bookDetails.model.BookDetails
 import com.coursework.domain.bookDetails.usecases.GetBookDetailsUseCase
 import com.coursework.domain.bookDetails.usecases.GetBookRatingDistribution
@@ -27,9 +27,9 @@ import com.coursework.featureBookDetails.detailsScreen.mapper.RatingDistribution
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsDialogState
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsScreenViewState
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsViewState
-import com.coursework.utils.combine
-import com.coursework.utils.mapList
-import com.coursework.utils.stateInWhileSubscribed
+import com.coursework.lms.core.utils.combine
+import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.core.utils.stateInWhileSubscribed
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

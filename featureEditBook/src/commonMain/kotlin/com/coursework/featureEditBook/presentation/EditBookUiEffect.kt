@@ -1,6 +1,6 @@
 package com.coursework.featureEditBook.presentation
 
-import com.coursework.corePresentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.StringValue
 
 
 internal sealed interface EditBookUiEffect {

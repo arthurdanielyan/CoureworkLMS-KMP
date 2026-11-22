@@ -17,20 +17,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coursework.corePresentation.ShowMessages
-import com.coursework.corePresentation.commonUi.KeyboardAwareColumn
-import com.coursework.corePresentation.commonUi.PrimaryButton
-import com.coursework.corePresentation.commonUi.SecondaryButton
-import com.coursework.corePresentation.commonUi.SpacerHeight
-import com.coursework.corePresentation.commonUi.TextField
-import com.coursework.corePresentation.commonUi.clickableWithoutIndication
-import com.coursework.corePresentation.commonUi.hideKeyboardOnTap
+import com.coursework.lms.core.presentation.ShowMessages
+import com.coursework.lms.core.ui.KeyboardAwareColumn
+import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.SecondaryButton
+import com.coursework.lms.core.ui.SpacerHeight
+import com.coursework.lms.core.ui.TextField
+import com.coursework.lms.core.ui.clickableWithoutIndication
+import com.coursework.lms.core.ui.hideKeyboardOnTap
 import com.coursework.featureLogin.presentation.LoginUiCallbacks
 import com.coursework.featureLogin.presentation.LoginViewModel
 import com.coursework.featureLogin.presentation.LoginViewState
-import commonResources.email
-import commonResources.enter_email
-import commonResources.signup
+import com.coursework.lms.core.presentation.resources.email
+import com.coursework.lms.core.presentation.resources.enter_email
+import com.coursework.lms.core.presentation.resources.signup
 import lms.featurelogin.generated.resources.enter_password
 import lms.featurelogin.generated.resources.forgot_password
 import lms.featurelogin.generated.resources.login
@@ -38,7 +38,7 @@ import lms.featurelogin.generated.resources.password
 import lms.featurelogin.generated.resources.welcome_back
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featurelogin.generated.resources.Res.string as Strings
 
 @Composable

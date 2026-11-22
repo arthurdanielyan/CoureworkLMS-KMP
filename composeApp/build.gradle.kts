@@ -40,10 +40,11 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.filekit.dialogs)
 
-            implementation(projects.utils)
+            implementation(projects.core.ui)
+            implementation(projects.core.presentation)
+            implementation(projects.core.utils)
             implementation(projects.data)
             implementation(projects.domain)
-            implementation(projects.corePresentation)
             implementation(projects.featureLogin)
             implementation(projects.featureHome)
             implementation(projects.featureSearchBooks)

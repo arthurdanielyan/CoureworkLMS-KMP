@@ -1,7 +1,7 @@
 package com.coursework.featureLogin.presentation
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.StringValue
 
 @Immutable
 internal data class LoginViewState(

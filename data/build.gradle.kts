@@ -16,7 +16,7 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.datastore.preferences.core)
 
-            implementation(projects.utils)
+            implementation(projects.core.utils)
             implementation(projects.domain)
         }
         androidMain.dependencies {

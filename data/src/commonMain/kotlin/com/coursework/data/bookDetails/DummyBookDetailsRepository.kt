@@ -11,7 +11,7 @@ import com.coursework.domain.bookDetails.model.NamedItem
 import com.coursework.domain.bookDetails.model.ReserveBook
 import com.coursework.domain.bookDetails.model.reviews.BookRatingDistribution
 import com.coursework.domain.books.model.PagingLimit
-import com.coursework.utils.mapList
+import com.coursework.lms.core.utils.mapList
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 

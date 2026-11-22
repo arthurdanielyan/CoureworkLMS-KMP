@@ -10,8 +10,9 @@ kotlin {
             implementation(libs.paging.compose)
 
             implementation(projects.domain)
-            implementation(projects.utils)
-            implementation(projects.corePresentation)
+            implementation(projects.core.ui)
+            implementation(projects.core.presentation)
+            implementation(projects.core.utils)
             implementation(projects.featureBookDetails)
         }
     }

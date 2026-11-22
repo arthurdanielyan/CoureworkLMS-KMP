@@ -3,7 +3,7 @@ package com.coursework.data.tokens
 import com.coursework.data.auth.model.RefreshTokenBody
 import com.coursework.data.auth.model.TokenPairResponse
 import com.coursework.domain.error.ApiException
-import com.coursework.utils.runSuspendCatching
+import com.coursework.lms.core.utils.runSuspendCatching
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post

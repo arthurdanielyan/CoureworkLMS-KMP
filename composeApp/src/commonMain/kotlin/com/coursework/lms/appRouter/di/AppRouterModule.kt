@@ -1,7 +1,7 @@
 package com.coursework.lms.appRouter.di
 
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.navigation.NavControllersHolder
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.navigation.NavControllersHolder
 import com.coursework.lms.appRouter.AppRouterImpl
 import org.koin.dsl.module
 

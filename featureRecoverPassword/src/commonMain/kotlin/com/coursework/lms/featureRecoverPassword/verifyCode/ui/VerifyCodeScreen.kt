@@ -15,22 +15,22 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coursework.corePresentation.commonUi.KeyboardAwareColumn
-import com.coursework.corePresentation.commonUi.PrimaryButton
-import com.coursework.corePresentation.commonUi.SpacerHeight
-import com.coursework.corePresentation.commonUi.TextField
-import com.coursework.corePresentation.commonUi.hideKeyboardOnTap
-import com.coursework.corePresentation.commonUi.topBar.TopBarBackButton
+import com.coursework.lms.core.ui.KeyboardAwareColumn
+import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.SpacerHeight
+import com.coursework.lms.core.ui.TextField
+import com.coursework.lms.core.ui.hideKeyboardOnTap
+import com.coursework.lms.core.ui.topBar.TopBarBackButton
 import com.coursework.lms.featureRecoverPassword.verifyCode.presentation.VerifyCodeUiCallbacks
 import com.coursework.lms.featureRecoverPassword.verifyCode.presentation.VerifyCodeViewModel
 import com.coursework.lms.featureRecoverPassword.verifyCode.presentation.VerifyCodeViewState
-import commonResources.next
+import com.coursework.lms.core.presentation.resources.next
 import lms.featurerecoverpassword.generated.resources.code_input_placeholder
 import lms.featurerecoverpassword.generated.resources.enter_code
 import lms.featurerecoverpassword.generated.resources.enter_code_description
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featurerecoverpassword.generated.resources.Res.string as Strings
 
 @Composable

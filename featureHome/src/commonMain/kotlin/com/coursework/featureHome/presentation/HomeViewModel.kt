@@ -2,9 +2,9 @@ package com.coursework.featureHome.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.navigation.Destination
-import com.coursework.corePresentation.navigation.LoginDestination
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.navigation.Destination
+import com.coursework.lms.core.presentation.navigation.LoginDestination
 import com.coursework.domain.user.model.UserType
 import com.coursework.domain.user.usecases.GetUserTypeUseCase
 import com.coursework.featureFavorites.FavouritesDestination
@@ -13,7 +13,7 @@ import com.coursework.featureHome.presentation.viewState.BottomBarType
 import com.coursework.featureHome.presentation.viewState.HomeViewState
 import com.coursework.featureMyAddedBooks.MyAddedBooksDestination
 import com.coursework.featureSearchBooks.booksList.BooksListDestination
-import com.coursework.utils.stateInWhileSubscribed
+import com.coursework.lms.core.utils.stateInWhileSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update

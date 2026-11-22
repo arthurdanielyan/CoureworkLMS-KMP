@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.coursework.corePresentation.commonUi.LoadingStatePresenter
-import com.coursework.corePresentation.shared.books.BookViewState
-import com.coursework.corePresentation.shared.books.ui.BookList
-import com.coursework.corePresentation.viewState.initialDataLoadingState
+import com.coursework.lms.core.presentation.LoadingStatePresenter
+import com.coursework.lms.core.presentation.books.BookViewState
+import com.coursework.lms.core.presentation.books.ui.BookList
+import com.coursework.lms.core.presentation.viewState.initialDataLoadingState
 import com.coursework.featureFavorites.presentation.FavouritesUiCallbacks
 import com.coursework.featureFavorites.presentation.FavouritesViewModel
 import com.coursework.featureFavorites.presentation.FavouritesViewState

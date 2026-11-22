@@ -30,9 +30,10 @@ dependencyResolutionManagement {
 }
 
 include(":composeApp")
-include(":corePresentation")
+include(":core:presentation")
+include(":core:ui")
+include(":core:utils")
 include(":domain")
-include(":utils")
 include(":data")
 include(":featureLogin")
 include(":featureHome")

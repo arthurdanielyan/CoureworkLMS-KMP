@@ -27,20 +27,20 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.size.Size
-import com.coursework.corePresentation.commonUi.IconButton
-import com.coursework.corePresentation.commonUi.SpacerWidth
-import com.coursework.corePresentation.commonUi.maximizableContent.MaximizableContent
-import com.coursework.corePresentation.commonUi.modifyIf
+import com.coursework.lms.core.ui.IconButton
+import com.coursework.lms.core.ui.SpacerWidth
+import com.coursework.lms.core.ui.maximizableContent.MaximizableContent
+import com.coursework.lms.core.ui.modifyIf
 import com.coursework.featureEditBook.presentation.viewState.CoverImageViewState
-import commonResources.ic_close
-import commonResources.ic_modify
-import commonResources.ic_trash
+import com.coursework.lms.core.ui.resources.ic_close
+import com.coursework.lms.core.ui.resources.ic_modify
+import com.coursework.lms.core.ui.resources.ic_trash
 import lms.featureeditbook.generated.resources.cover_uploaded
 import lms.featureeditbook.generated.resources.ic_upload
 import lms.featureeditbook.generated.resources.upload_cover_image
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import commonResources.Res.drawable as CoreDrawables
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 import lms.featureeditbook.generated.resources.Res.drawable as Drawables
 import lms.featureeditbook.generated.resources.Res.string as Strings
 

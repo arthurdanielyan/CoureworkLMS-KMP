@@ -1,7 +1,7 @@
 package com.coursework.featureBookDetails.reviewsScreen
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
+import com.coursework.lms.core.presentation.filters.FilterViewState
 
 @Immutable
 internal interface BookReviewsUiCallbacks {

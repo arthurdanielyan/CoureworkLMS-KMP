@@ -16,10 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.coursework.corePresentation.commonUi.TextButton
+import com.coursework.lms.core.ui.TextButton
 import com.coursework.featureBookDetails.detailsScreen.BookDetailsUiCallbacks
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsDialogState
-import commonResources.cancel
+import com.coursework.lms.core.presentation.resources.cancel
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featurebookdetails.generated.resources.Res.string as Strings
 
 @Composable

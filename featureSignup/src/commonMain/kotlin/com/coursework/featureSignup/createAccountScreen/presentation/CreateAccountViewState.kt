@@ -1,10 +1,10 @@
 package com.coursework.featureSignup.createAccountScreen.presentation
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.shared.password.PasswordRulesState
-import com.coursework.corePresentation.shared.password.passwordsMismatch
-import com.coursework.corePresentation.shared.password.validatePasswordRules
-import com.coursework.corePresentation.viewState.StringValue
+import com.coursework.lms.core.presentation.password.PasswordRulesState
+import com.coursework.lms.core.presentation.password.passwordsMismatch
+import com.coursework.lms.core.presentation.password.validatePasswordRules
+import com.coursework.lms.core.presentation.viewState.StringValue
 
 @Immutable
 data class CreateAccountViewState(

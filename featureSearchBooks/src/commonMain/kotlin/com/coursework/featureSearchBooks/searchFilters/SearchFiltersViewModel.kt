@@ -2,23 +2,23 @@ package com.coursework.featureSearchBooks.searchFilters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.shared.books.mapper.FilterViewStateMapper
-import com.coursework.corePresentation.viewState.DataLoadingState
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.toComposeList
-import com.coursework.corePresentation.viewState.toDataLoadingState
+import com.coursework.lms.core.presentation.filters.FilterViewState
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.books.mapper.FilterViewStateMapper
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toDataLoadingState
 import com.coursework.domain.bookDetails.usecases.GetCategories
 import com.coursework.domain.bookDetails.usecases.GetLanguages
 import com.coursework.domain.bookDetails.usecases.GetTeachers
 import com.coursework.domain.books.model.SearchFilters
 import com.coursework.featureSearchBooks.searchFilters.mapper.SearchFiltersResultMapper
 import com.coursework.featureSearchBooks.searchFilters.viewState.SearchFiltersViewState
-import com.coursework.utils.combine
-import com.coursework.utils.mapList
-import com.coursework.utils.stateInWhileSubscribed
-import commonResources.reference_only
+import com.coursework.lms.core.utils.combine
+import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.core.presentation.resources.reference_only
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lms.featuresearchbooks.generated.resources.available
 import lms.featuresearchbooks.generated.resources.unavailable
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featuresearchbooks.generated.resources.Res.string as Strings
 
 internal class SearchFiltersViewModel(

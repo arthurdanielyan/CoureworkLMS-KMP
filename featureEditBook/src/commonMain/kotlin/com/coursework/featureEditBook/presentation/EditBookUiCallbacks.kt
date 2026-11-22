@@ -2,7 +2,7 @@ package com.coursework.featureEditBook.presentation
 
 import androidx.compose.runtime.Immutable
 import coil3.Uri
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
+import com.coursework.lms.core.presentation.filters.FilterViewState
 
 @Immutable
 internal interface EditBookUiCallbacks {

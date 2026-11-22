@@ -38,26 +38,26 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coursework.corePresentation.commonUi.AsyncImage
-import com.coursework.corePresentation.commonUi.FiveStarsRating
-import com.coursework.corePresentation.commonUi.IconButton
-import com.coursework.corePresentation.commonUi.LoadingStatePresenter
-import com.coursework.corePresentation.commonUi.PrimaryButton
-import com.coursework.corePresentation.commonUi.topBar.ContentWithTopBarHeader
-import com.coursework.corePresentation.commonUi.topBar.TopBarBackButton
-import com.coursework.corePresentation.commonUi.topBar.TopBarWithBackButton
-import com.coursework.corePresentation.extensions.plus
-import com.coursework.corePresentation.viewState.DataLoadingState
+import com.coursework.lms.core.ui.AsyncImage
+import com.coursework.lms.core.ui.FiveStarsRating
+import com.coursework.lms.core.ui.IconButton
+import com.coursework.lms.core.presentation.LoadingStatePresenter
+import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.topBar.ContentWithTopBarHeader
+import com.coursework.lms.core.ui.topBar.TopBarBackButton
+import com.coursework.lms.core.ui.topBar.TopBarWithBackButton
+import com.coursework.lms.core.ui.extensions.plus
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureBookDetails.detailsScreen.BookDetailsUiCallbacks
 import com.coursework.featureBookDetails.detailsScreen.BookDetailsViewModel
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsScreenViewState
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsViewState
-import commonResources.author
-import commonResources.categories
-import commonResources.ic_favourites
-import commonResources.ic_favourites_filled
-import commonResources.language
+import com.coursework.lms.core.presentation.resources.author
+import com.coursework.lms.core.presentation.resources.categories
+import com.coursework.lms.core.ui.resources.ic_favourites
+import com.coursework.lms.core.ui.resources.ic_favourites_filled
+import com.coursework.lms.core.presentation.resources.language
 import lms.featurebookdetails.generated.resources.authors
 import lms.featurebookdetails.generated.resources.available_copies
 import lms.featurebookdetails.generated.resources.book_cover_placeholder
@@ -74,8 +74,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import commonResources.Res.drawable as CoreDrawables
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featurebookdetails.generated.resources.Res.drawable as Drawables
 import lms.featurebookdetails.generated.resources.Res.string as Strings
 

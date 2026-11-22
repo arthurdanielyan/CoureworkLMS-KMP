@@ -11,8 +11,9 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.filekit.dialogs)
 
-            implementation(projects.corePresentation)
-            implementation(projects.utils)
+            implementation(projects.core.ui)
+            implementation(projects.core.presentation)
+            implementation(projects.core.utils)
             implementation(projects.domain)
         }
     }

@@ -1,7 +1,7 @@
 package com.coursework.lms.featureRecoverPassword.verifyCode.presentation
 
 import androidx.lifecycle.ViewModel
-import com.coursework.corePresentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.navigation.AppRouter
 import com.coursework.lms.featureRecoverPassword.createNewPassword.CreateNewPasswordDestination
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

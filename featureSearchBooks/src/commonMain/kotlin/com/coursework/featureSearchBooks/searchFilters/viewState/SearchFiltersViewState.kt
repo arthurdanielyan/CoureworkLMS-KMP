@@ -1,11 +1,11 @@
 package com.coursework.featureSearchBooks.searchFilters.viewState
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
-import com.coursework.corePresentation.viewState.ComposeList
-import com.coursework.corePresentation.viewState.DataLoadingState
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.emptyComposeList
+import com.coursework.lms.core.presentation.filters.FilterViewState
+import com.coursework.lms.core.presentation.viewState.ComposeList
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.emptyComposeList
 
 @Immutable
 internal data class SearchFiltersViewState(

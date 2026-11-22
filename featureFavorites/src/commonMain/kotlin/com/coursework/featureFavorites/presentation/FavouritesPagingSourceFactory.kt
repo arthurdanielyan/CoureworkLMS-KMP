@@ -1,6 +1,6 @@
 package com.coursework.featureFavorites.presentation
 
-import com.coursework.corePresentation.shared.books.paging.BooksPagingSource
+import com.coursework.lms.core.presentation.books.paging.BooksPagingSource
 import com.coursework.domain.books.model.PagingLimit
 import com.coursework.domain.books.usecases.GetMyAddedBooks
 

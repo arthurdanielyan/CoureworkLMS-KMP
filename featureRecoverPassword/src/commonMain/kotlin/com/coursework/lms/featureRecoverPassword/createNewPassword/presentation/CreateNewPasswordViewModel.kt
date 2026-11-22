@@ -2,9 +2,9 @@ package com.coursework.lms.featureRecoverPassword.createNewPassword.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.navigation.LoginDestination
-import com.coursework.utils.stateInWhileSubscribed
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.navigation.LoginDestination
+import com.coursework.lms.core.utils.stateInWhileSubscribed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update

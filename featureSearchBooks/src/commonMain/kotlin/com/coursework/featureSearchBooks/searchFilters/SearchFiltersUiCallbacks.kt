@@ -1,7 +1,7 @@
 package com.coursework.featureSearchBooks.searchFilters
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
+import com.coursework.lms.core.presentation.filters.FilterViewState
 import com.coursework.domain.books.model.SearchFilters
 
 @Immutable

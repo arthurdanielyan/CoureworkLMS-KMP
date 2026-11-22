@@ -12,20 +12,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.coursework.corePresentation.commonUi.ContentWithFab
-import com.coursework.corePresentation.commonUi.IconButton
-import com.coursework.corePresentation.commonUi.LoadingStatePresenter
-import com.coursework.corePresentation.shared.books.BookViewState
-import com.coursework.corePresentation.shared.books.ui.BookList
-import com.coursework.corePresentation.shared.books.ui.BookListActions
-import com.coursework.corePresentation.viewState.initialDataLoadingState
+import com.coursework.lms.core.ui.ContentWithFab
+import com.coursework.lms.core.ui.IconButton
+import com.coursework.lms.core.presentation.LoadingStatePresenter
+import com.coursework.lms.core.presentation.books.BookViewState
+import com.coursework.lms.core.presentation.books.ui.BookList
+import com.coursework.lms.core.presentation.books.ui.BookListActions
+import com.coursework.lms.core.presentation.viewState.initialDataLoadingState
 import com.coursework.featureMyAddedBooks.presentation.MyAddedBooksUiCallbacks
 import com.coursework.featureMyAddedBooks.presentation.MyAddedBooksViewModel
 import com.coursework.featureMyAddedBooks.presentation.MyAddedBooksViewState
-import commonResources.ic_add
+import com.coursework.lms.core.ui.resources.ic_add
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
-import commonResources.Res.drawable as CoreDrawables
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 
 @Composable
 fun MyAddedBooksScreen() {

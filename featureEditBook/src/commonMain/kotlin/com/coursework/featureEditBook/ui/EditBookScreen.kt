@@ -30,19 +30,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.LocalPlatformContext
-import com.coursework.corePresentation.commonUi.LoadingStatePresenter
-import com.coursework.corePresentation.commonUi.PrimaryButton
-import com.coursework.corePresentation.commonUi.SecondaryButton
-import com.coursework.corePresentation.commonUi.SpacerWidth
-import com.coursework.corePresentation.commonUi.TextField
-import com.coursework.corePresentation.commonUi.clickableWithoutIndication
-import com.coursework.corePresentation.commonUi.filters.FilterSection
-import com.coursework.corePresentation.commonUi.topBar.TopBarWithBackButton
-import com.coursework.corePresentation.extensions.ObserveEffects
-import com.coursework.corePresentation.extensions.isKeyboardVisible
-import com.coursework.corePresentation.showError
-import com.coursework.corePresentation.viewState.ActionWithString
-import com.coursework.corePresentation.viewState.StringValue
+import com.coursework.lms.core.presentation.LoadingStatePresenter
+import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.SecondaryButton
+import com.coursework.lms.core.ui.SpacerWidth
+import com.coursework.lms.core.ui.TextField
+import com.coursework.lms.core.ui.clickableWithoutIndication
+import com.coursework.lms.core.presentation.filters.FilterSection
+import com.coursework.lms.core.ui.topBar.TopBarWithBackButton
+import com.coursework.lms.core.ui.extensions.ObserveEffects
+import com.coursework.lms.core.ui.extensions.isKeyboardVisible
+import com.coursework.lms.core.presentation.showError
+import com.coursework.lms.core.presentation.viewState.ActionWithString
+import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.featureEditBook.EditBookDestination
 import com.coursework.featureEditBook.presentation.EditBookUiCallbacks
 import com.coursework.featureEditBook.presentation.EditBookUiEffect
@@ -50,11 +50,11 @@ import com.coursework.featureEditBook.presentation.EditBookViewModel
 import com.coursework.featureEditBook.presentation.viewState.EditBookViewState
 import com.coursework.featureEditBook.ui.components.CoverImagePicker
 import com.coursework.featureEditBook.ui.components.PdfPicker
-import commonResources.cancel
-import commonResources.categories
-import commonResources.language
-import commonResources.publication_year
-import commonResources.reference_only
+import com.coursework.lms.core.presentation.resources.cancel
+import com.coursework.lms.core.presentation.resources.categories
+import com.coursework.lms.core.presentation.resources.language
+import com.coursework.lms.core.presentation.resources.publication_year
+import com.coursework.lms.core.presentation.resources.reference_only
 import lms.featureeditbook.generated.resources.authors_label
 import lms.featureeditbook.generated.resources.authors_placeholder
 import lms.featureeditbook.generated.resources.edition_label
@@ -69,7 +69,7 @@ import lms.featureeditbook.generated.resources.total_copies_placeholder
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featureeditbook.generated.resources.Res.string as Strings
 
 @Composable

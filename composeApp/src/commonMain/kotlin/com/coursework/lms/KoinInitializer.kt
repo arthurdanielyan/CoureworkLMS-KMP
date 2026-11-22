@@ -1,7 +1,7 @@
 package com.coursework.lms
 
-import com.coursework.corePresentation.externalActivityLauncher.di.externalActivityLauncherModule
-import com.coursework.corePresentation.shared.books.di.coreBooksModule
+import com.coursework.lms.core.presentation.externalActivityLauncher.di.externalActivityLauncherModule
+import com.coursework.lms.core.presentation.books.di.coreBooksModule
 import com.coursework.data.di.dataModule
 import com.coursework.domain.di.domainModule
 import com.coursework.featureBookDetails.di.featureBookDetailsModule

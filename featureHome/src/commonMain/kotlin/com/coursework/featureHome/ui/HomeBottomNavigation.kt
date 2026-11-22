@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.coursework.corePresentation.navigation.registerNavController
+import com.coursework.lms.core.presentation.navigation.registerNavController
 import com.coursework.featureFavorites.FavouritesDestination
 import com.coursework.featureFavorites.ui.FavouritesScreen
 import com.coursework.featureMyAddedBooks.MyAddedBooksDestination

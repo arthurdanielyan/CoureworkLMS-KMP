@@ -2,14 +2,14 @@ package com.coursework.featureEditBook.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
-import com.coursework.corePresentation.externalActivityLauncher.ExternalActivityLauncher
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.shared.books.mapper.FilterViewStateMapper
-import com.coursework.corePresentation.viewState.DataLoadingState
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.toComposeList
-import com.coursework.corePresentation.viewState.toDataLoadingState
+import com.coursework.lms.core.presentation.filters.FilterViewState
+import com.coursework.lms.core.presentation.externalActivityLauncher.api.ExternalActivityLauncher
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.books.mapper.FilterViewStateMapper
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toDataLoadingState
 import com.coursework.domain.bookDetails.usecases.GetBookDetailsUseCase
 import com.coursework.domain.bookDetails.usecases.GetCategories
 import com.coursework.domain.bookDetails.usecases.GetLanguages
@@ -19,9 +19,9 @@ import com.coursework.featureEditBook.presentation.viewState.BookPdfViewState
 import com.coursework.featureEditBook.presentation.viewState.CoverImageViewState
 import com.coursework.featureEditBook.presentation.viewState.EditBookDetailsViewState
 import com.coursework.featureEditBook.presentation.viewState.EditBookViewState
-import com.coursework.utils.mapList
-import com.coursework.utils.stateInWhileSubscribed
-import commonResources.unknown_error_occurred
+import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.core.presentation.resources.unknown_error_occurred
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lms.featureeditbook.generated.resources.add_book
 import lms.featureeditbook.generated.resources.no_pdf_viewer
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featureeditbook.generated.resources.Res.string as Strings
 
 internal class EditBookViewModel(

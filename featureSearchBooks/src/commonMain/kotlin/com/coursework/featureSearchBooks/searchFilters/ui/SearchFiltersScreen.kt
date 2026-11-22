@@ -15,27 +15,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coursework.corePresentation.commonUi.SpacerHeight
-import com.coursework.corePresentation.commonUi.TextField
-import com.coursework.corePresentation.commonUi.filters.FilterSection
-import com.coursework.corePresentation.commonUi.topBar.TopBarWithBackButton
-import com.coursework.corePresentation.extensions.ObserveEffects
-import com.coursework.corePresentation.extensions.OnLifecycleEvents
+import com.coursework.lms.core.ui.SpacerHeight
+import com.coursework.lms.core.ui.TextField
+import com.coursework.lms.core.presentation.filters.FilterSection
+import com.coursework.lms.core.ui.topBar.TopBarWithBackButton
+import com.coursework.lms.core.ui.extensions.ObserveEffects
+import com.coursework.lms.core.ui.extensions.OnLifecycleEvents
 import com.coursework.featureSearchBooks.searchFilters.SearchFiltersUiCallbacks
 import com.coursework.featureSearchBooks.searchFilters.SearchFiltersUiEffect
 import com.coursework.featureSearchBooks.searchFilters.SearchFiltersViewModel
 import com.coursework.featureSearchBooks.searchFilters.viewState.SearchFiltersViewState
 import com.coursework.featureSearchBooks.shared.SearchBooksSharedViewModel
-import commonResources.author
-import commonResources.categories
-import commonResources.language
-import commonResources.publication_year
+import com.coursework.lms.core.presentation.resources.author
+import com.coursework.lms.core.presentation.resources.categories
+import com.coursework.lms.core.presentation.resources.language
+import com.coursework.lms.core.presentation.resources.publication_year
 import lms.featuresearchbooks.generated.resources.added_by
 import lms.featuresearchbooks.generated.resources.availability
 import lms.featuresearchbooks.generated.resources.filters
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featuresearchbooks.generated.resources.Res.string as Strings
 
 @Composable

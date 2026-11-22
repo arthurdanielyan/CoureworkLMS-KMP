@@ -1,9 +1,9 @@
 package com.coursework.featureBookDetails.detailsScreen.mapper
 
-import com.coursework.corePresentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.domain.bookDetails.model.BookDetails
 import com.coursework.featureBookDetails.detailsScreen.viewState.BookDetailsViewState
-import com.coursework.utils.Mapper
+import com.coursework.lms.core.utils.Mapper
 
 internal class BookDetailsViewStateMapper : Mapper<BookDetails, BookDetailsViewState> {
 

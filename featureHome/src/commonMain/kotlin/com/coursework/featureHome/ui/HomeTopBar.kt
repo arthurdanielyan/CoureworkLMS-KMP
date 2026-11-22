@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.coursework.corePresentation.commonUi.IconButton
+import com.coursework.lms.core.ui.IconButton
 import lms.featurehome.generated.resources.app_icon
 import lms.featurehome.generated.resources.home_title
 import lms.featurehome.generated.resources.ic_logout

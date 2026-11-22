@@ -14,19 +14,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.coursework.corePresentation.commonUi.IconButton
-import com.coursework.corePresentation.commonUi.SpacerWidth
-import com.coursework.corePresentation.commonUi.clickableWithoutIndication
-import com.coursework.corePresentation.commonUi.modifyIf
+import com.coursework.lms.core.ui.IconButton
+import com.coursework.lms.core.ui.SpacerWidth
+import com.coursework.lms.core.ui.clickableWithoutIndication
+import com.coursework.lms.core.ui.modifyIf
 import com.coursework.featureEditBook.presentation.viewState.BookPdfViewState
-import commonResources.ic_modify
-import commonResources.ic_pdf
-import commonResources.ic_trash
+import com.coursework.lms.core.ui.resources.ic_modify
+import com.coursework.lms.core.ui.resources.ic_pdf
+import com.coursework.lms.core.ui.resources.ic_trash
 import lms.featureeditbook.generated.resources.ic_upload
 import lms.featureeditbook.generated.resources.upload_pdf
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import commonResources.Res.drawable as CoreDrawables
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 import lms.featureeditbook.generated.resources.Res.drawable as Drawables
 import lms.featureeditbook.generated.resources.Res.string as Strings
 

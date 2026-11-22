@@ -4,10 +4,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.navigation.Destination
-import com.coursework.corePresentation.navigation.LoginDestination
-import com.coursework.corePresentation.navigation.NavControllersHolder
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.navigation.Destination
+import com.coursework.lms.core.presentation.navigation.LoginDestination
+import com.coursework.lms.core.presentation.navigation.NavControllersHolder
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureBookDetails.common.BookReviewsDestination
 import com.coursework.featureEditBook.EditBookDestination

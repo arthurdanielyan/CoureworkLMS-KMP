@@ -1,10 +1,10 @@
 package com.coursework.featureBookDetails.detailsScreen.viewState
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.viewState.ComposeList
-import com.coursework.corePresentation.viewState.DataLoadingState
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.emptyComposeList
+import com.coursework.lms.core.presentation.viewState.ComposeList
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.emptyComposeList
 import com.coursework.featureBookDetails.common.viewState.BookReviewViewState
 import com.coursework.featureBookDetails.common.viewState.RatingDistributionViewState
 

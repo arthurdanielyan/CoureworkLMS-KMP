@@ -2,9 +2,9 @@ package com.coursework.featureSignup.verifyEmailScreen.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.toErrorMessage
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toErrorMessage
 import com.coursework.domain.signup.ResendVerificationCodeUseCase
 import com.coursework.domain.signup.VerifyEmailUseCase
 import com.coursework.featureHome.HomeScreenDestination

@@ -2,14 +2,14 @@ package com.coursework.featureSignup.createAccountScreen.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.navigation.LoginDestination
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.toErrorMessage
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.navigation.LoginDestination
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toErrorMessage
 import com.coursework.domain.signup.StartRegistrationUseCase
 import com.coursework.featureSignup.verifyEmailScreen.VerifyEmailDestination
-import com.coursework.utils.stateInWhileSubscribed
-import commonResources.invalid_email_message
+import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.core.presentation.resources.invalid_email_message
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 
 class CreateAccountViewModel(
     private val appRouter: AppRouter,

@@ -2,7 +2,7 @@ package com.coursework.featureBookDetails.detailsScreen.mapper
 
 import com.coursework.domain.bookDetails.model.reviews.BookRatingDistribution
 import com.coursework.featureBookDetails.common.viewState.RatingDistributionViewState
-import com.coursework.utils.Mapper
+import com.coursework.lms.core.utils.Mapper
 
 internal class RatingDistributionViewStateMapper :
     Mapper<BookRatingDistribution, RatingDistributionViewState> {

@@ -6,21 +6,21 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import androidx.paging.map
-import com.coursework.corePresentation.commonUi.filters.FilterViewState
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.viewState.DataLoadingState
-import com.coursework.corePresentation.viewState.StringValue
-import com.coursework.corePresentation.viewState.emptyPagingData
-import com.coursework.corePresentation.viewState.toComposeList
-import com.coursework.corePresentation.viewState.toDataLoadingState
+import com.coursework.lms.core.presentation.filters.FilterViewState
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.emptyPagingData
+import com.coursework.lms.core.presentation.viewState.toComposeList
+import com.coursework.lms.core.presentation.viewState.toDataLoadingState
 import com.coursework.domain.bookDetails.usecases.GetBookRatingDistribution
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureBookDetails.common.viewState.RatingDistributionViewState
 import com.coursework.featureBookDetails.detailsScreen.mapper.BookReviewViewStateMapper
 import com.coursework.featureBookDetails.detailsScreen.mapper.RatingDistributionViewStateMapper
 import com.coursework.featureBookDetails.reviewsScreen.viewState.BookReviewsViewState
-import com.coursework.utils.stateInWhileSubscribed
-import commonResources.ic_star
+import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.coursework.lms.core.ui.resources.ic_star
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 import lms.featurebookdetails.generated.resources.all
 import lms.featurebookdetails.generated.resources.critical
 import lms.featurebookdetails.generated.resources.positive
-import commonResources.Res.drawable as CoreDrawables
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 import lms.featurebookdetails.generated.resources.Res.string as Strings
 
 @OptIn(ExperimentalCoroutinesApi::class)

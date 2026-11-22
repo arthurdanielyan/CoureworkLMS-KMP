@@ -10,8 +10,9 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.navigation.compose)
 
-            implementation(projects.corePresentation)
-            implementation(projects.utils)
+            implementation(projects.core.ui)
+            implementation(projects.core.presentation)
+            implementation(projects.core.utils)
             implementation(projects.domain)
             implementation(projects.featureHome)
         }

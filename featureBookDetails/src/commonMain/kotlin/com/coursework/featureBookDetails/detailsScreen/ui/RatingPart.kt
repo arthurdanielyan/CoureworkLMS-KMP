@@ -16,9 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.coursework.corePresentation.commonUi.SpacerHeight
-import com.coursework.corePresentation.commonUi.contrastClickable
-import com.coursework.corePresentation.viewState.ComposeList
+import com.coursework.lms.core.ui.SpacerHeight
+import com.coursework.lms.core.ui.contrastClickable
+import com.coursework.lms.core.presentation.viewState.ComposeList
 import com.coursework.featureBookDetails.common.ui.RatingDistributionBlock
 import com.coursework.featureBookDetails.common.ui.ReviewItem
 import com.coursework.featureBookDetails.common.viewState.BookReviewViewState

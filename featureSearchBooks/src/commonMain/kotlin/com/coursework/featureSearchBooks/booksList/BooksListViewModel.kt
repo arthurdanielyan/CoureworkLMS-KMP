@@ -6,10 +6,10 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import androidx.paging.map
-import com.coursework.corePresentation.navigation.AppRouter
-import com.coursework.corePresentation.shared.books.BookViewState
-import com.coursework.corePresentation.shared.books.mapper.BookViewStateMapper
-import com.coursework.corePresentation.viewState.emptyPagingData
+import com.coursework.lms.core.presentation.navigation.AppRouter
+import com.coursework.lms.core.presentation.books.BookViewState
+import com.coursework.lms.core.presentation.books.mapper.BookViewStateMapper
+import com.coursework.lms.core.presentation.viewState.emptyPagingData
 import com.coursework.domain.books.model.SearchFilters
 import com.coursework.domain.user.model.UserType
 import com.coursework.domain.user.usecases.GetUserTypeUseCase
@@ -17,7 +17,7 @@ import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureEditBook.EditBookDestination
 import com.coursework.featureSearchBooks.booksList.viewState.BooksListViewState
 import com.coursework.featureSearchBooks.searchFilters.SearchFiltersDestination
-import com.coursework.utils.stateInWhileSubscribed
+import com.coursework.lms.core.utils.stateInWhileSubscribed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.BufferOverflow

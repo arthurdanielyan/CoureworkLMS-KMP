@@ -1,7 +1,7 @@
 package com.coursework.featureMyAddedBooks.presentation
 
 import androidx.compose.runtime.Immutable
-import com.coursework.corePresentation.shared.books.BookViewState
+import com.coursework.lms.core.presentation.books.BookViewState
 
 @Immutable
 internal interface MyAddedBooksUiCallbacks {

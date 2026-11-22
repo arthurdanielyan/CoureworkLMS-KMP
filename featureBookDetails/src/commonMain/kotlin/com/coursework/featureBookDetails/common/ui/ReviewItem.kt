@@ -6,8 +6,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.coursework.corePresentation.commonUi.FiveStarsRating
-import com.coursework.corePresentation.commonUi.SpacerHeight
+import com.coursework.lms.core.ui.FiveStarsRating
+import com.coursework.lms.core.ui.SpacerHeight
 import com.coursework.featureBookDetails.common.viewState.BookReviewViewState
 
 @Composable

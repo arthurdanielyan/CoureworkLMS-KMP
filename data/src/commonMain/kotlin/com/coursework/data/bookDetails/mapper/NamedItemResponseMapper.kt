@@ -2,7 +2,7 @@ package com.coursework.data.bookDetails.mapper
 
 import com.coursework.data.bookDetails.model.NamedItemResponse
 import com.coursework.domain.bookDetails.model.NamedItem
-import com.coursework.utils.Mapper
+import com.coursework.lms.core.utils.Mapper
 
 class NamedItemResponseMapper : Mapper<NamedItemResponse, NamedItem> {
 

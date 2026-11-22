@@ -16,24 +16,24 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coursework.corePresentation.commonUi.KeyboardAwareColumn
-import com.coursework.corePresentation.commonUi.PrimaryButton
-import com.coursework.corePresentation.commonUi.SpacerHeight
-import com.coursework.corePresentation.commonUi.TextField
-import com.coursework.corePresentation.commonUi.hideKeyboardOnTap
-import com.coursework.corePresentation.commonUi.topBar.TopBarBackButton
-import com.coursework.corePresentation.shared.password.PasswordRulesBlock
+import com.coursework.lms.core.ui.KeyboardAwareColumn
+import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.SpacerHeight
+import com.coursework.lms.core.ui.TextField
+import com.coursework.lms.core.ui.hideKeyboardOnTap
+import com.coursework.lms.core.ui.topBar.TopBarBackButton
+import com.coursework.lms.core.presentation.password.PasswordRulesBlock
 import com.coursework.lms.featureRecoverPassword.createNewPassword.presentation.CreateNewPasswordUiCallbacks
 import com.coursework.lms.featureRecoverPassword.createNewPassword.presentation.CreateNewPasswordViewModel
 import com.coursework.lms.featureRecoverPassword.createNewPassword.presentation.CreateNewPasswordViewState
-import commonResources.confirm_password
-import commonResources.create_password
-import commonResources.next
-import commonResources.passwords_match
+import com.coursework.lms.core.presentation.resources.confirm_password
+import com.coursework.lms.core.presentation.resources.create_password
+import com.coursework.lms.core.presentation.resources.next
+import com.coursework.lms.core.presentation.resources.passwords_match
 import lms.featurerecoverpassword.generated.resources.create_new_password
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featurerecoverpassword.generated.resources.Res.string as Strings
 
 

@@ -16,31 +16,31 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.coursework.corePresentation.ShowMessages
-import com.coursework.corePresentation.commonUi.KeyboardAwareColumn
-import com.coursework.corePresentation.commonUi.PrimaryButton
-import com.coursework.corePresentation.commonUi.SecondaryButton
-import com.coursework.corePresentation.commonUi.SpacerHeight
-import com.coursework.corePresentation.commonUi.TextField
-import com.coursework.corePresentation.commonUi.hideKeyboardOnTap
-import com.coursework.corePresentation.shared.password.PasswordRulesBlock
+import com.coursework.lms.core.presentation.ShowMessages
+import com.coursework.lms.core.ui.KeyboardAwareColumn
+import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.SecondaryButton
+import com.coursework.lms.core.ui.SpacerHeight
+import com.coursework.lms.core.ui.TextField
+import com.coursework.lms.core.ui.hideKeyboardOnTap
+import com.coursework.lms.core.presentation.password.PasswordRulesBlock
 import com.coursework.featureSignup.createAccountScreen.presentation.CreateAccountUiCallbacks
 import com.coursework.featureSignup.createAccountScreen.presentation.CreateAccountViewModel
 import com.coursework.featureSignup.createAccountScreen.presentation.CreateAccountViewState
-import commonResources.confirm_password
-import commonResources.create_password
-import commonResources.email
-import commonResources.enter_email
-import commonResources.next
-import commonResources.passwords_match
-import commonResources.signup
+import com.coursework.lms.core.presentation.resources.confirm_password
+import com.coursework.lms.core.presentation.resources.create_password
+import com.coursework.lms.core.presentation.resources.email
+import com.coursework.lms.core.presentation.resources.enter_email
+import com.coursework.lms.core.presentation.resources.next
+import com.coursework.lms.core.presentation.resources.passwords_match
+import com.coursework.lms.core.presentation.resources.signup
 import lms.featuresignup.generated.resources.enter_full_name
 import lms.featuresignup.generated.resources.enter_polytech_email
 import lms.featuresignup.generated.resources.full_name
 import lms.featuresignup.generated.resources.sign_in
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import commonResources.Res.string as CoreStrings
+import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings
 import lms.featuresignup.generated.resources.Res.string as Strings
 
 @Composable

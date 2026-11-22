@@ -9,7 +9,7 @@ import com.coursework.data.network.AuthTokenCache
 import com.coursework.data.tokens.TokenPair
 import com.coursework.data.tokens.TokenStore
 import com.coursework.domain.auth.AuthRepository
-import com.coursework.utils.runSuspendCatching
+import com.coursework.lms.core.utils.runSuspendCatching
 
 internal class AuthRepositoryImpl(
     private val authApi: AuthApi,
