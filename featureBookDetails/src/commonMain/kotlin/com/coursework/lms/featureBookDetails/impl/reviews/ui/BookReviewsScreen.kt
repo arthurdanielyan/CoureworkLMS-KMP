@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -80,51 +79,49 @@ private fun BookReviewsContent(
     callbacks: BookReviewsUiCallbacks,
 ) {
     val initialLoadingState = reviewsPager.initialLoadState.toDataLoadingState()
-    Column {
-        LazyColumn(
-            modifier = Modifier,
-            contentPadding = WindowInsets.navigationBars.asPaddingValues() +
-                    PaddingValues(
-                        top = 16.dp,
-                        bottom = 8.dp
-                    ),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            item("rating_distribution_block") {
-                RatingDistributionBlock(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    ratingDistribution = state.ratingDistribution,
-                    showTitle = false,
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = WindowInsets.navigationBars.asPaddingValues() +
+                PaddingValues(
+                    top = 16.dp,
+                    bottom = 8.dp
+                ),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item("rating_distribution_block") {
+            RatingDistributionBlock(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                ratingDistribution = state.ratingDistribution,
+                showTitle = false,
+            )
+        }
+        if(initialLoadingState.isError.not()) {
+            item("review_filters") {
+                FilterChipRow(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    filters = state.reviewFilters,
+                    onFilterSelect = callbacks::onSelectReviewFilter,
                 )
-            }
-            if(initialLoadingState.isError.not()) {
-                item("review_filters") {
-                    FilterChipRow(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        filters = state.reviewFilters,
-                        onFilterSelect = callbacks::onSelectReviewFilter,
-                    )
-                }
-            }
-            if (initialLoadingState == DataLoadingState.Success) {
-                reviewList(
-                    reviewsPager = reviewsPager
-                )
-                pagingAppendSlot(reviewsPager)
             }
         }
-        if (initialLoadingState != DataLoadingState.Success) {
-            LoadingStatePresenter(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .weight(1f),
-                dataLoadingState = initialLoadingState,
-                onRefresh = reviewsPager::retry
-            ){}
+        if (initialLoadingState == DataLoadingState.Success) {
+            reviewList(
+                reviewsPager = reviewsPager
+            )
+            pagingAppendSlot(reviewsPager)
+        } else {
+            item("reviews_loading_state") {
+                LoadingStatePresenter(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillParentMaxHeight(),
+                    dataLoadingState = initialLoadingState,
+                    onRefresh = reviewsPager::retry
+                ){}
+            }
         }
     }
 }
