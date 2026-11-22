@@ -10,7 +10,7 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
 
-            implementation(projects.domain)
+            implementation(projects.domain.user)
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)

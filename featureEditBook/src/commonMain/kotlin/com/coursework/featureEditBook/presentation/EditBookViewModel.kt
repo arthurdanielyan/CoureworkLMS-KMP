@@ -10,9 +10,9 @@ import com.coursework.lms.core.presentation.viewState.DataLoadingState
 import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.lms.core.presentation.viewState.toDataLoadingState
-import com.coursework.domain.bookDetails.usecases.GetBookDetailsUseCase
-import com.coursework.domain.bookDetails.usecases.GetCategories
-import com.coursework.domain.bookDetails.usecases.GetLanguages
+import com.coursework.lms.domain.bookDetails.usecase.GetBookDetailsUseCase
+import com.coursework.lms.domain.bookDetails.usecase.GetCategories
+import com.coursework.lms.domain.bookDetails.usecase.GetLanguages
 import com.coursework.featureEditBook.EditBookDestination
 import com.coursework.featureEditBook.presentation.mapper.EditBookViewStateMapper
 import com.coursework.featureEditBook.presentation.viewState.BookPdfViewState

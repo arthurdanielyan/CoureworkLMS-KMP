@@ -13,7 +13,7 @@ import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.emptyPagingData
 import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.lms.core.presentation.viewState.toDataLoadingState
-import com.coursework.domain.bookDetails.usecases.GetBookRatingDistribution
+import com.coursework.lms.domain.bookDetails.usecase.GetBookRatingDistribution
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureBookDetails.common.viewState.RatingDistributionViewState
 import com.coursework.featureBookDetails.detailsScreen.mapper.BookReviewViewStateMapper

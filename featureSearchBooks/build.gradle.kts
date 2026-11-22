@@ -13,7 +13,10 @@ kotlin {
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)
-            implementation(projects.domain)
+            implementation(projects.domain.common)
+            implementation(projects.domain.user)
+            implementation(projects.domain.books)
+            implementation(projects.domain.bookDetails)
             implementation(projects.featureBookDetails)
             implementation(projects.featureEditBook)
         }

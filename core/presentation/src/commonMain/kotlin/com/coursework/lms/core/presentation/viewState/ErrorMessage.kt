@@ -1,7 +1,7 @@
 package com.coursework.lms.core.presentation.viewState
 
-import com.coursework.domain.error.ApiException
-import com.coursework.domain.error.NetworkException
+import com.coursework.lms.domain.common.error.ApiException
+import com.coursework.lms.domain.common.error.NetworkException
 import com.coursework.lms.core.presentation.resources.network_error_message
 import com.coursework.lms.core.presentation.resources.unknown_error_message
 import com.coursework.lms.core.presentation.resources.Res.string as CoreStrings

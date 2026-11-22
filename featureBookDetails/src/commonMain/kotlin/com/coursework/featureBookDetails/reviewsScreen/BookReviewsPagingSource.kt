@@ -2,9 +2,9 @@ package com.coursework.featureBookDetails.reviewsScreen
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.coursework.domain.bookDetails.model.reviews.BookReview
-import com.coursework.domain.bookDetails.usecases.GetBookReviewsUseCase
-import com.coursework.domain.books.model.PagingLimit
+import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
+import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
+import com.coursework.lms.domain.common.model.PagingLimit
 
 internal class BookReviewsPagingSource(
     private val bookId: Long,

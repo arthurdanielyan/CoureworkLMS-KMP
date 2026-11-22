@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.coursework.lms.core.presentation.navigation.AppRouter
 import com.coursework.lms.core.presentation.navigation.Destination
 import com.coursework.lms.core.presentation.navigation.LoginDestination
-import com.coursework.domain.user.model.UserType
-import com.coursework.domain.user.usecases.GetUserTypeUseCase
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.featureFavorites.FavouritesDestination
 import com.coursework.featureHome.presentation.viewState.BottomBarItemViewState
 import com.coursework.featureHome.presentation.viewState.BottomBarType

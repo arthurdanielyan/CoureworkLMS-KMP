@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.coursework.lms.core.presentation.navigation.AppRouter
 import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toErrorMessage
-import com.coursework.domain.signup.ResendVerificationCodeUseCase
-import com.coursework.domain.signup.VerifyEmailUseCase
+import com.coursework.lms.domain.auth.usecase.ResendVerificationCodeUseCase
+import com.coursework.lms.domain.auth.usecase.VerifyEmailUseCase
 import com.coursework.featureHome.HomeScreenDestination
 import com.coursework.featureSignup.verifyEmailScreen.VerifyEmailDestination
 import kotlinx.coroutines.channels.BufferOverflow

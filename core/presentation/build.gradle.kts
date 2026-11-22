@@ -20,7 +20,8 @@ kotlin {
             implementation(libs.paging.compose)
 
             implementation(projects.core.utils)
-            implementation(projects.domain)
+            implementation(projects.domain.common)
+            implementation(projects.domain.books)
         }
     }
 }

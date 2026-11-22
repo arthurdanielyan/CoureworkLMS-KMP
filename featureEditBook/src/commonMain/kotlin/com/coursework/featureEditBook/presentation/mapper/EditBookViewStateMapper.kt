@@ -2,7 +2,7 @@ package com.coursework.featureEditBook.presentation.mapper
 
 import com.coursework.lms.core.presentation.filters.FilterViewState
 import com.coursework.lms.core.presentation.viewState.toComposeList
-import com.coursework.domain.bookDetails.model.BookDetails
+import com.coursework.lms.domain.bookDetails.model.BookDetails
 import com.coursework.featureEditBook.presentation.viewState.BookPdfViewState
 import com.coursework.featureEditBook.presentation.viewState.CoverImageViewState
 import com.coursework.featureEditBook.presentation.viewState.EditBookDetailsViewState

@@ -2,8 +2,8 @@ package com.coursework.lms.core.presentation.books.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.coursework.domain.books.model.books.Book
-import com.coursework.domain.books.model.books.BookPaginationResult
+import com.coursework.lms.domain.books.model.Book
+import com.coursework.lms.domain.books.model.BookPaginationResult
 
 class BooksPagingSource(
     private val getBooks: suspend (offset: Int, limit: Int) -> Result<BookPaginationResult>,

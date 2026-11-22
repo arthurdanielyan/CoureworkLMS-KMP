@@ -15,7 +15,9 @@ kotlin {
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)
-            implementation(projects.domain)
+            implementation(projects.domain.common)
+            implementation(projects.domain.books)
+            implementation(projects.domain.bookDetails)
         }
     }
 }

@@ -1,6 +1,6 @@
 package com.coursework.featureSearchBooks.searchFilters
 
-import com.coursework.domain.books.model.SearchFilters
+import com.coursework.lms.domain.books.model.SearchFilters
 
 internal sealed interface SearchFiltersUiEffect {
 

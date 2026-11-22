@@ -3,7 +3,7 @@ package com.coursework.lms.core.presentation.books.mapper
 import com.coursework.lms.core.presentation.filters.FilterViewState
 import com.coursework.lms.core.presentation.books.mapper.FilterViewStateMapper.Params
 import com.coursework.lms.core.presentation.viewState.StringValue
-import com.coursework.domain.bookDetails.model.NamedItem
+import com.coursework.lms.domain.common.model.NamedItem
 import com.coursework.lms.core.utils.ParameterizedMapper
 
 class FilterViewStateMapper : ParameterizedMapper<NamedItem, Params, FilterViewState> {

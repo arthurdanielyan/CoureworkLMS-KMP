@@ -10,9 +10,9 @@ import com.coursework.lms.core.presentation.navigation.AppRouter
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.mapper.BookViewStateMapper
 import com.coursework.lms.core.presentation.viewState.emptyPagingData
-import com.coursework.domain.books.model.SearchFilters
-import com.coursework.domain.user.model.UserType
-import com.coursework.domain.user.usecases.GetUserTypeUseCase
+import com.coursework.lms.domain.books.model.SearchFilters
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.featureBookDetails.BookDetailsDestination
 import com.coursework.featureEditBook.EditBookDestination
 import com.coursework.featureSearchBooks.booksList.viewState.BooksListViewState

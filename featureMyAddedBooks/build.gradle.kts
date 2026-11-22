@@ -9,7 +9,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.paging.compose)
 
-            implementation(projects.domain)
+            implementation(projects.domain.common)
+            implementation(projects.domain.books)
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)

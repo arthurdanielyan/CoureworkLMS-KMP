@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.coursework.lms.core.presentation.navigation.AppRouter
 import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toErrorMessage
-import com.coursework.domain.login.LoginUseCase
+import com.coursework.lms.domain.auth.usecase.LoginUseCase
 import com.coursework.featureHome.HomeScreenDestination
 import com.coursework.featureSignup.SingupDestination
 import com.coursework.lms.featureRecoverPassword.RecoverPasswordDestination

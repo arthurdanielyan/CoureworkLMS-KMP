@@ -9,10 +9,10 @@ import com.coursework.lms.core.presentation.viewState.DataLoadingState
 import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.lms.core.presentation.viewState.toDataLoadingState
-import com.coursework.domain.bookDetails.usecases.GetCategories
-import com.coursework.domain.bookDetails.usecases.GetLanguages
-import com.coursework.domain.bookDetails.usecases.GetTeachers
-import com.coursework.domain.books.model.SearchFilters
+import com.coursework.lms.domain.bookDetails.usecase.GetCategories
+import com.coursework.lms.domain.bookDetails.usecase.GetLanguages
+import com.coursework.lms.domain.bookDetails.usecase.GetTeachers
+import com.coursework.lms.domain.books.model.SearchFilters
 import com.coursework.featureSearchBooks.searchFilters.mapper.SearchFiltersResultMapper
 import com.coursework.featureSearchBooks.searchFilters.viewState.SearchFiltersViewState
 import com.coursework.lms.core.utils.combine

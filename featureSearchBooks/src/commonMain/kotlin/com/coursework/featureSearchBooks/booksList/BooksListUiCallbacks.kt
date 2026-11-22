@@ -2,7 +2,7 @@ package com.coursework.featureSearchBooks.booksList
 
 import androidx.compose.runtime.Immutable
 import com.coursework.lms.core.presentation.books.BookViewState
-import com.coursework.domain.books.model.SearchFilters
+import com.coursework.lms.domain.books.model.SearchFilters
 
 @Immutable
 internal interface BooksListUiCallbacks {

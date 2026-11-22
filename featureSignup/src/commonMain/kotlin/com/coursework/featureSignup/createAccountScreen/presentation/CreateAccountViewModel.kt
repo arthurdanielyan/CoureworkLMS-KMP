@@ -6,7 +6,7 @@ import com.coursework.lms.core.presentation.navigation.AppRouter
 import com.coursework.lms.core.presentation.navigation.LoginDestination
 import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toErrorMessage
-import com.coursework.domain.signup.StartRegistrationUseCase
+import com.coursework.lms.domain.auth.usecase.StartRegistrationUseCase
 import com.coursework.featureSignup.verifyEmailScreen.VerifyEmailDestination
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.core.presentation.resources.invalid_email_message

@@ -11,7 +11,7 @@ kotlin {
             implementation(projects.core.ui)
             implementation(projects.core.presentation)
             implementation(projects.core.utils)
-            implementation(projects.domain)
+            implementation(projects.domain.auth)
             implementation(projects.featureHome)
             implementation(projects.featureSignup)
             implementation(projects.featureRecoverPassword)

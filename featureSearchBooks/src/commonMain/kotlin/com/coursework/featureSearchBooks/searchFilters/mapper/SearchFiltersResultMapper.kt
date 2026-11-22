@@ -1,7 +1,7 @@
 package com.coursework.featureSearchBooks.searchFilters.mapper
 
 import com.coursework.lms.core.presentation.filters.FilterViewState
-import com.coursework.domain.books.model.SearchFilters
+import com.coursework.lms.domain.books.model.SearchFilters
 import com.coursework.featureSearchBooks.searchFilters.viewState.SearchFiltersViewState
 import com.coursework.lms.core.utils.Mapper
 

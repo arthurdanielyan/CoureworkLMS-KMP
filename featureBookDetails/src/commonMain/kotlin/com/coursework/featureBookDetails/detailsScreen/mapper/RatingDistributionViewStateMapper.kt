@@ -1,6 +1,6 @@
 package com.coursework.featureBookDetails.detailsScreen.mapper
 
-import com.coursework.domain.bookDetails.model.reviews.BookRatingDistribution
+import com.coursework.lms.domain.bookDetails.model.reviews.BookRatingDistribution
 import com.coursework.featureBookDetails.common.viewState.RatingDistributionViewState
 import com.coursework.lms.core.utils.Mapper
 

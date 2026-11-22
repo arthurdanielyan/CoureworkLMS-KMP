@@ -1,8 +1,8 @@
 package com.coursework.featureMyAddedBooks.presentation
 
 import com.coursework.lms.core.presentation.books.paging.BooksPagingSource
-import com.coursework.domain.books.model.PagingLimit
-import com.coursework.domain.books.usecases.GetMyAddedBooks
+import com.coursework.lms.domain.common.model.PagingLimit
+import com.coursework.lms.domain.books.usecase.GetMyAddedBooks
 
 class MyAddedBooksPagingSourceFactory(
     private val getMyAddedBooks: GetMyAddedBooks,
