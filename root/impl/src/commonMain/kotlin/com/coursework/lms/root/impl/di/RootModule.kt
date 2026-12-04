@@ -24,6 +24,7 @@ val rootModule = module {
                 mainComponentFactory = get(),
                 bookDetailsRootComponentFactory = get(),
                 editBookComponentFactory = get(),
+                notificationsComponentFactory = get(),
             )
         }
     }

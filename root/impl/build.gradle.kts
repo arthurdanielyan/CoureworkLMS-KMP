@@ -20,6 +20,7 @@ kotlin {
             implementation(projects.featureRecoverPassword)
             implementation(projects.featureBookDetails)
             implementation(projects.featureEditBook)
+            implementation(projects.featureNotifications)
         }
     }
 }

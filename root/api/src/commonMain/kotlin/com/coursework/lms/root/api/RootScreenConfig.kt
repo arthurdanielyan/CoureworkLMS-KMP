@@ -29,6 +29,9 @@ sealed interface RootScreenConfig : ScreenConfig {
     ) : RootScreenConfig
 
     @Serializable
+    data object NotificationsConfig : RootScreenConfig
+
+    @Serializable
     data class EditBookConfig(
         val bookId: Long? = null,
         val bookTitle: String? = null,

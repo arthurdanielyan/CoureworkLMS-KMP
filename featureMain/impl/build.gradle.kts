@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core.utils)
             implementation(projects.domain.auth)
             implementation(projects.domain.user)
+            implementation(projects.domain.notifications)
             implementation(projects.root.api)
             implementation(projects.featureSearchBooks)
             implementation(projects.featureFavorites)

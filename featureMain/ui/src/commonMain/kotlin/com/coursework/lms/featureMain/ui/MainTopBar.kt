@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +20,7 @@ import com.coursework.lms.core.ui.IconButton
 import com.coursework.lms.core.ui.resources.app_icon
 import com.coursework.lms.featureMain.api.resources.home_title
 import com.coursework.lms.featureMain.ui.resources.ic_logout
+import com.coursework.lms.featureMain.ui.resources.ic_notifications
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
@@ -26,6 +29,8 @@ import com.coursework.lms.featureMain.ui.resources.Res.drawable as Drawables
 
 @Composable
 internal fun MainTopBar(
+    unreadNotificationCount: Long,
+    onNotificationsClick: () -> Unit,
     onLogoutClick: () -> Unit,
 ) {
     Row(
@@ -55,6 +60,24 @@ internal fun MainTopBar(
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.weight(1f))
+        BadgedBox(
+            badge = {
+                if (unreadNotificationCount > 0) {
+                    Badge {
+                        Text(text = unreadNotificationCount.coerceAtMost(99).toString())
+                    }
+                }
+            },
+        ) {
+            IconButton(
+                modifier = Modifier.size(36.dp),
+                iconSize = 24.dp,
+                imageVector = vectorResource(Drawables.ic_notifications),
+                contentDescription = "Notifications",
+                tint = MaterialTheme.colorScheme.onBackground,
+                onClick = onNotificationsClick,
+            )
+        }
         IconButton(
             modifier = Modifier.size(36.dp),
             iconSize = 22.dp,

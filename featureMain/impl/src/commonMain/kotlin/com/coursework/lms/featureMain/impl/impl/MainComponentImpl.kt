@@ -6,7 +6,9 @@ import com.arkivanov.essenty.backhandler.BackCallback
 import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.decompose.appChildStack
 import com.coursework.lms.core.utils.stateInWhileSubscribed
+import com.arkivanov.essenty.lifecycle.doOnResume
 import com.coursework.lms.domain.auth.usecase.LogoutUseCase
+import com.coursework.lms.domain.notifications.usecase.GetUnreadNotificationCountUseCase
 import com.coursework.lms.domain.user.model.UserType
 import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.lms.featureFavorites.api.FavouritesComponent
@@ -29,6 +31,7 @@ internal class MainComponentImpl(
     appComponentContext: AppComponentContext,
     private val getUserTypeUseCase: GetUserTypeUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val getUnreadNotificationCountUseCase: GetUnreadNotificationCountUseCase,
     searchBooksRootComponentFactory: SearchBooksRootComponent.Factory,
     favouritesComponentFactory: FavouritesComponent.Factory,
     myAddedBooksComponentFactory: MyAddedBooksComponent.Factory,
@@ -39,15 +42,18 @@ internal class MainComponentImpl(
 
     private val bottomBarType = MutableStateFlow<BottomBarType>(BottomBarType.Student)
     private val selectedItem = MutableStateFlow(BottomBarItemViewState.Search)
+    private val unreadNotificationCount = MutableStateFlow(0L)
 
     override val uiState = combine(
         bottomBarType,
         selectedItem,
-    ) { bottomBarType, selectedItem ->
+        unreadNotificationCount,
+    ) { bottomBarType, selectedItem, unreadNotificationCount ->
 
         MainViewState(
             bottomBarType = bottomBarType,
             selectedItem = selectedItem,
+            unreadNotificationCount = unreadNotificationCount,
         )
     }.stateInWhileSubscribed(componentScope, MainViewState())
 
@@ -94,6 +100,19 @@ internal class MainComponentImpl(
         backHandler.register(backToSearchCallback)
         getUserType()
         observeChildStack()
+        lifecycle.doOnResume { loadUnreadNotificationCount() }
+    }
+
+    private fun loadUnreadNotificationCount() {
+        componentScope.launch {
+            getUnreadNotificationCountUseCase().onSuccess { count ->
+                unreadNotificationCount.update { count }
+            }
+        }
+    }
+
+    override fun onNotificationsClick() {
+        appRouter.navigate(RootScreenConfig.NotificationsConfig)
     }
 
     private fun observeChildStack() {

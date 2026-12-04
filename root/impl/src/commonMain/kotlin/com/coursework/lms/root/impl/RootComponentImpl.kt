@@ -12,6 +12,7 @@ import com.coursework.lms.domain.auth.usecase.LogoutUseCase
 import com.coursework.lms.domain.user.usecase.RefreshUserTypeUseCase
 import com.coursework.lms.featureBookDetails.api.BookDetailsRootComponent
 import com.coursework.lms.featureEditBook.api.EditBookComponent
+import com.coursework.lms.featureNotifications.api.NotificationsComponent
 import com.coursework.lms.featureLogin.api.LoginComponent
 import com.coursework.lms.featureMain.api.MainComponent
 import com.coursework.lms.featureRecoverPassword.api.RecoverPasswordRootComponent
@@ -40,6 +41,7 @@ internal class RootComponentImpl(
     mainComponentFactory: MainComponent.Factory,
     bookDetailsRootComponentFactory: BookDetailsRootComponent.Factory,
     editBookComponentFactory: EditBookComponent.Factory,
+    notificationsComponentFactory: NotificationsComponent.Factory,
 ) : RootComponent, AppComponentContext by appComponentContext {
 
     private companion object {
@@ -96,6 +98,10 @@ internal class RootComponentImpl(
                         isNewBook = config.isNewBook,
                     ),
                 )
+
+                RootScreenConfig.NotificationsConfig -> notificationsComponentFactory(
+                    appComponentContext = childContext,
+                )
             }
         },
         onNavigate = { config, onComplete ->
@@ -110,7 +116,8 @@ internal class RootComponentImpl(
 
                 is RootScreenConfig.RecoverPasswordConfig,
                 is RootScreenConfig.BookDetailsConfig,
-                is RootScreenConfig.EditBookConfig -> {
+                is RootScreenConfig.EditBookConfig,
+                RootScreenConfig.NotificationsConfig -> {
                     stackNavigation.pushNew(config) {
                         onComplete(true)
                     }

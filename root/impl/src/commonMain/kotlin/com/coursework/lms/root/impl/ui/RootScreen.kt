@@ -25,6 +25,8 @@ import com.coursework.lms.featureBookDetails.api.BookDetailsRootComponent
 import com.coursework.lms.featureBookDetails.impl.root.ui.BookDetailsFlow
 import com.coursework.lms.featureEditBook.api.EditBookComponent
 import com.coursework.lms.featureEditBook.ui.EditBookScreen
+import com.coursework.lms.featureNotifications.api.NotificationsComponent
+import com.coursework.lms.featureNotifications.ui.NotificationsScreen
 import com.coursework.lms.featureLogin.api.LoginComponent
 import com.coursework.lms.featureLogin.ui.LoginScreen
 import com.coursework.lms.featureMain.api.MainComponent
@@ -67,6 +69,7 @@ fun RootScreen(
                 is MainComponent -> MainScreen(child)
                 is BookDetailsRootComponent -> BookDetailsFlow(child)
                 is EditBookComponent -> EditBookScreen(child)
+                is NotificationsComponent -> NotificationsScreen(child)
             }
         }
 

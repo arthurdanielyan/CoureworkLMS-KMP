@@ -11,6 +11,7 @@ val mainModule = module {
                 appComponentContext = appComponentContext,
                 getUserTypeUseCase = get(),
                 logoutUseCase = get(),
+                getUnreadNotificationCountUseCase = get(),
                 searchBooksRootComponentFactory = get(),
                 favouritesComponentFactory = get(),
                 myAddedBooksComponentFactory = get(),

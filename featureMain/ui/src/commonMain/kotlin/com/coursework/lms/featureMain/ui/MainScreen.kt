@@ -41,21 +41,28 @@ fun MainScreen(
             stack = component.childStack,
             animation = stackAnimation(fade(tween(TabAnimationDuration))),
         ) {
+            val topBar: @Composable () -> Unit = {
+                MainTopBar(
+                    unreadNotificationCount = state.unreadNotificationCount,
+                    onNotificationsClick = callbacks::onNotificationsClick,
+                    onLogoutClick = callbacks::onLogoutClick,
+                )
+            }
             when (val child = it.instance) {
                 is SearchBooksRootComponent -> SearchBooksFlow(
                     component = child,
-                    header = { MainTopBar(onLogoutClick = callbacks::onLogoutClick) },
+                    header = topBar,
                 )
 
-                is FavouritesComponent -> TabWithTopBar(onLogoutClick = callbacks::onLogoutClick) {
+                is FavouritesComponent -> TabWithTopBar(topBar = topBar) {
                     FavouritesScreen(child)
                 }
 
-                is ReservationsComponent -> TabWithTopBar(onLogoutClick = callbacks::onLogoutClick) {
+                is ReservationsComponent -> TabWithTopBar(topBar = topBar) {
                     ReservationsScreen(child)
                 }
 
-                is MyAddedBooksComponent -> TabWithTopBar(onLogoutClick = callbacks::onLogoutClick) {
+                is MyAddedBooksComponent -> TabWithTopBar(topBar = topBar) {
                     MyAddedBooksScreen(child)
                 }
             }
@@ -70,7 +77,7 @@ fun MainScreen(
 
 @Composable
 private fun TabWithTopBar(
-    onLogoutClick: () -> Unit,
+    topBar: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -78,7 +85,7 @@ private fun TabWithTopBar(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        MainTopBar(onLogoutClick = onLogoutClick)
+        topBar()
         Box(modifier = Modifier.weight(1f)) {
             content()
         }

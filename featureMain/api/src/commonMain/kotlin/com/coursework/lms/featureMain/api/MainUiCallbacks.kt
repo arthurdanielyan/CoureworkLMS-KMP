@@ -7,4 +7,5 @@ interface MainUiCallbacks {
 
     fun onBottomTabSelected(item: BottomBarItemViewState)
     fun onLogoutClick()
+    fun onNotificationsClick()
 }
