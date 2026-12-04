@@ -16,6 +16,7 @@ kotlin {
             implementation(projects.domain.common)
             implementation(projects.domain.books)
             implementation(projects.domain.bookDetails)
+            implementation(projects.domain.reservations)
             implementation(projects.root.api)
         }
         commonTest.dependencies {

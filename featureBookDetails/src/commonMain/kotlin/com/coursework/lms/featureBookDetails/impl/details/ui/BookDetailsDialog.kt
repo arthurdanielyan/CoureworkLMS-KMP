@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +27,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
+import lms.featurebookdetails.generated.resources.cancel_reservation_question
 import lms.featurebookdetails.generated.resources.confirm
+import lms.featurebookdetails.generated.resources.keep
+import lms.featurebookdetails.generated.resources.leave_waitlist_question
 import lms.featurebookdetails.generated.resources.ok
 import lms.featurebookdetails.generated.resources.select_return_date
 import org.jetbrains.compose.resources.stringResource
@@ -54,6 +59,35 @@ internal fun BookDetailsDialog(
                 state = dialogState,
                 onDismiss = callbacks::onDismissDialog,
                 onConfirmDate = callbacks::onConfirmDate
+            )
+        }
+
+        is BookDetailsDialogState.ConfirmCirculationAction -> {
+            AlertDialog(
+                onDismissRequest = callbacks::onDismissDialog,
+                text = {
+                    Text(
+                        text = stringResource(
+                            if (dialogState.action is CirculationAction.CancelReservation) {
+                                Strings.cancel_reservation_question
+                            } else {
+                                Strings.leave_waitlist_question
+                            }
+                        )
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        text = stringResource(dialogState.action.title()),
+                        onClick = callbacks::onConfirmCirculationAction,
+                    )
+                },
+                dismissButton = {
+                    TextButton(
+                        text = stringResource(Strings.keep),
+                        onClick = callbacks::onDismissDialog,
+                    )
+                },
             )
         }
 
@@ -158,7 +192,7 @@ private fun latestSelectableDate(millis: Long): SelectableDates = object : Selec
         .toEpochMilliseconds()
 
     override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-        if (utcTimeMillis !in (tomorrowStartMillis + 1) .. millis) return false
+        if (utcTimeMillis !in tomorrowStartMillis..millis) return false
 
         val date = Instant.fromEpochMilliseconds(utcTimeMillis)
             .toLocalDateTime(TimeZone.UTC)

@@ -17,6 +17,7 @@ kotlin {
             implementation(projects.featureSearchBooks)
             implementation(projects.featureFavorites)
             implementation(projects.featureMyAddedBooks)
+            implementation(projects.featureReservations)
         }
     }
 }

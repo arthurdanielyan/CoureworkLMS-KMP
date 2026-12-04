@@ -17,6 +17,7 @@ import com.coursework.lms.featureMain.api.MainScreenConfig
 import com.coursework.lms.featureMain.api.MainUiCallbacks
 import com.coursework.lms.featureMain.api.MainViewState
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
+import com.coursework.lms.featureReservations.api.ReservationsComponent
 import com.coursework.lms.featureSearchBooks.api.SearchBooksRootComponent
 import com.coursework.lms.root.api.RootScreenConfig
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,7 @@ internal class MainComponentImpl(
     searchBooksRootComponentFactory: SearchBooksRootComponent.Factory,
     favouritesComponentFactory: FavouritesComponent.Factory,
     myAddedBooksComponentFactory: MyAddedBooksComponent.Factory,
+    reservationsComponentFactory: ReservationsComponent.Factory,
 ) : MainComponent,
     MainUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -65,6 +67,10 @@ internal class MainComponentImpl(
                 )
 
                 MainScreenConfig.FavouritesConfig -> favouritesComponentFactory(
+                    appComponentContext = childContext,
+                )
+
+                MainScreenConfig.ReservationsConfig -> reservationsComponentFactory(
                     appComponentContext = childContext,
                 )
 
@@ -119,6 +125,7 @@ internal class MainComponentImpl(
         return when (this) {
             BottomBarItemViewState.Search -> MainScreenConfig.SearchConfig
             BottomBarItemViewState.Favourites -> MainScreenConfig.FavouritesConfig
+            BottomBarItemViewState.Reservations -> MainScreenConfig.ReservationsConfig
             BottomBarItemViewState.MyBooks -> MainScreenConfig.MyAddedBooksConfig
         }
     }
@@ -127,6 +134,7 @@ internal class MainComponentImpl(
         return when (this) {
             MainScreenConfig.SearchConfig -> BottomBarItemViewState.Search
             MainScreenConfig.FavouritesConfig -> BottomBarItemViewState.Favourites
+            MainScreenConfig.ReservationsConfig -> BottomBarItemViewState.Reservations
             MainScreenConfig.MyAddedBooksConfig -> BottomBarItemViewState.MyBooks
         }
     }

@@ -19,6 +19,8 @@ import com.coursework.lms.featureMain.api.MainComponent
 import com.coursework.lms.featureMain.ui.bottomBar.BottomBar
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.ui.MyAddedBooksScreen
+import com.coursework.lms.featureReservations.api.ReservationsComponent
+import com.coursework.lms.featureReservations.ui.ReservationsScreen
 import com.coursework.lms.featureSearchBooks.api.SearchBooksRootComponent
 import com.coursework.lms.featureSearchBooks.impl.root.ui.SearchBooksFlow
 
@@ -47,6 +49,10 @@ fun MainScreen(
 
                 is FavouritesComponent -> TabWithTopBar(onLogoutClick = callbacks::onLogoutClick) {
                     FavouritesScreen(child)
+                }
+
+                is ReservationsComponent -> TabWithTopBar(onLogoutClick = callbacks::onLogoutClick) {
+                    ReservationsScreen(child)
                 }
 
                 is MyAddedBooksComponent -> TabWithTopBar(onLogoutClick = callbacks::onLogoutClick) {

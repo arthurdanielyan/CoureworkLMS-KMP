@@ -1,10 +1,12 @@
+@file:OptIn(ExperimentalTime::class)
+
 package com.coursework.lms.featureBookDetails.impl.details.impl
 
 import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.presentation.snackbar.SnackbarMessageSender
 import com.coursework.lms.core.presentation.viewState.DataLoadingState
 import com.coursework.lms.core.presentation.viewState.StringValue
-import com.coursework.lms.core.presentation.viewState.getErrorMessage
+import com.coursework.lms.core.presentation.viewState.formatDateTime
 import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.lms.core.presentation.viewState.toDataLoadingState
 import com.coursework.lms.core.presentation.viewState.toErrorMessage
@@ -17,12 +19,16 @@ import com.coursework.lms.domain.bookDetails.model.BookDetails
 import com.coursework.lms.domain.bookDetails.usecase.DeleteMyReviewUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetBookDetailsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
-import com.coursework.lms.domain.bookDetails.usecase.GetMaxReservationDate
 import com.coursework.lms.domain.bookDetails.usecase.GetReviewSummaryUseCase
-import com.coursework.lms.domain.bookDetails.usecase.ReserveBookUseCase
 import com.coursework.lms.domain.bookDetails.usecase.SaveMyReviewUseCase
 import com.coursework.lms.domain.books.usecase.DownloadPdfUseCase
 import com.coursework.lms.domain.books.usecase.SetFavouriteUseCase
+import com.coursework.lms.domain.reservations.model.BookCirculation
+import com.coursework.lms.domain.reservations.usecase.CancelReservationUseCase
+import com.coursework.lms.domain.reservations.usecase.GetBookCirculationUseCase
+import com.coursework.lms.domain.reservations.usecase.JoinWaitlistUseCase
+import com.coursework.lms.domain.reservations.usecase.LeaveWaitlistUseCase
+import com.coursework.lms.domain.reservations.usecase.ReserveBookUseCase
 import com.coursework.lms.featureBookDetails.api.BookDetailsScreenConfig
 import com.coursework.lms.featureBookDetails.impl.common.mapper.BookReviewViewStateMapper
 import com.coursework.lms.featureBookDetails.impl.common.mapper.RatingDistributionViewStateMapper
@@ -33,7 +39,9 @@ import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsDialogS
 import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsScreenViewState
 import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsUiCallbacks
 import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsViewState
+import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
 import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.BookDetailsViewStateMapper
+import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.circulationViewState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -41,21 +49,26 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
+import lms.featurebookdetails.generated.resources.reserved_message
+import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
+import lms.featurebookdetails.generated.resources.Res.string as Strings
 
 internal class BookDetailsComponentImpl(
     appComponentContext: AppComponentContext,
     private val params: BookDetailsComponent.Params,
     private val getBookDetailsUseCase: GetBookDetailsUseCase,
     private val downloadPdfUseCase: DownloadPdfUseCase,
-    private val getMaxReservationDate: GetMaxReservationDate,
-    private val reserveBookUseCase: ReserveBookUseCase,
     private val bookDetailsViewStateMapper: BookDetailsViewStateMapper,
     private val getReviewSummaryUseCase: GetReviewSummaryUseCase,
     private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
@@ -64,6 +77,11 @@ internal class BookDetailsComponentImpl(
     private val setFavouriteUseCase: SetFavouriteUseCase,
     private val saveMyReviewUseCase: SaveMyReviewUseCase,
     private val deleteMyReviewUseCase: DeleteMyReviewUseCase,
+    private val getBookCirculationUseCase: GetBookCirculationUseCase,
+    private val reserveBookUseCase: ReserveBookUseCase,
+    private val cancelReservationUseCase: CancelReservationUseCase,
+    private val joinWaitlistUseCase: JoinWaitlistUseCase,
+    private val leaveWaitlistUseCase: LeaveWaitlistUseCase,
     private val snackbarMessageSender: SnackbarMessageSender,
 ) : BookDetailsComponent,
     BookDetailsUiCallbacks,
@@ -77,6 +95,7 @@ internal class BookDetailsComponentImpl(
     private var myReviewText: String? = null
     private var favouriteJob: Job? = null
     private var reviewJob: Job? = null
+    private var circulationJob: Job? = null
 
     private val detailsLoadingState = MutableStateFlow(DataLoadingState.Loading)
     private val reviewsLoadingState = MutableStateFlow(DataLoadingState.Loading)
@@ -86,11 +105,21 @@ internal class BookDetailsComponentImpl(
         reviewsLoadingState,
     )
     private val bookDetailsState = MutableStateFlow<BookDetailsViewState?>(null)
-    private val isReserveButtonLoading = MutableStateFlow(false)
+    private val circulation = MutableStateFlow<BookCirculation>(BookCirculation.None)
+    private val isCirculationActionLoading = MutableStateFlow(false)
     private val ratingDistribution = MutableStateFlow(RatingDistributionViewState())
     private val topReviews = MutableStateFlow<List<BookReviewViewState>>(emptyList())
     private val showToAllReviewsButton = MutableStateFlow(false)
     private val myReview = MutableStateFlow<BookReviewViewState?>(null)
+
+    private val circulationState = combine(
+        circulation,
+        bookDetailsState,
+        isCirculationActionLoading,
+    ) { circulation, bookDetails, isLoading ->
+        circulationViewState(circulation, isAvailable = bookDetails?.isAvailable == true)
+            .copy(isActionLoading = isLoading)
+    }
 
     private val refreshEvent = MutableSharedFlow<Unit>(
         replay = 1
@@ -102,14 +131,14 @@ internal class BookDetailsComponentImpl(
     override val uiState = combine(
         dataLoadingState,
         bookDetailsState,
-        isReserveButtonLoading,
+        circulationState,
         ratingDistribution,
         topReviews,
         showToAllReviewsButton,
         myReview,
     ) { dataLoadingState,
         bookDetails,
-        isReserveButtonLoading,
+        circulationState,
         ratingDistribution,
         topReviews,
         showToAllReviewsButton,
@@ -118,9 +147,8 @@ internal class BookDetailsComponentImpl(
         BookDetailsScreenViewState(
             screenTitleWhileLoading = params.bookTitle,
             dataLoadingState = dataLoadingState,
-            bookDetails = bookDetails?.copy(
-                isReserveButtonLoading = isReserveButtonLoading,
-            ),
+            bookDetails = bookDetails,
+            circulation = circulationState,
             ratingDistribution = ratingDistribution,
             topReviews = topReviews.toComposeList(),
             showToAllReviewsButton = showToAllReviewsButton,
@@ -143,10 +171,10 @@ internal class BookDetailsComponentImpl(
                 coroutineScope {
                     val details = async { getBookDetailsUseCase(params.bookId) }
                     val reviews = async { loadReviews() }
+                    val circulationRequest = async { loadCirculation() }
                     details.await()
                         .onSuccess { result ->
-                            bookDetails = result
-                            bookDetailsState.update { bookDetailsViewStateMapper.map(result) }
+                            showDetails(result)
                             detailsLoadingState.update { DataLoadingState.Success }
                         }
                         .onFailure { throwable ->
@@ -157,8 +185,31 @@ internal class BookDetailsComponentImpl(
                         .onFailure { throwable ->
                             reviewsLoadingState.update { throwable.toDataLoadingState() }
                         }
+                    circulationRequest.await()
                 }
             }
+        }
+    }
+
+    private fun showDetails(result: BookDetails) {
+        bookDetails = result
+        bookDetailsState.update { current ->
+            bookDetailsViewStateMapper.map(result).copy(rating = current?.rating ?: result.rating)
+        }
+    }
+
+    private suspend fun loadCirculation() {
+        getBookCirculationUseCase(params.bookId).onSuccess { result ->
+            circulation.update { result }
+        }
+    }
+
+    private suspend fun reloadAfterCirculationChange() {
+        coroutineScope {
+            val details = async { getBookDetailsUseCase(params.bookId) }
+            val circulationRequest = async { loadCirculation() }
+            details.await().onSuccess(::showDetails)
+            circulationRequest.await()
         }
     }
 
@@ -211,6 +262,81 @@ internal class BookDetailsComponentImpl(
                     bookDetailsState.update { it?.copy(isFavourite = !isFavourite) }
                     snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
                 }
+        }
+    }
+
+    override fun onCirculationActionClick(action: CirculationAction) {
+        when (action) {
+            CirculationAction.Reserve -> showReturnDatePicker()
+            CirculationAction.JoinWaitlist -> runCirculationAction(action)
+            CirculationAction.LeaveWaitlist,
+            is CirculationAction.CancelReservation -> _dialogState.update {
+                BookDetailsDialogState.ConfirmCirculationAction(action)
+            }
+        }
+    }
+
+    override fun onConfirmCirculationAction() {
+        val dialog = _dialogState.value as? BookDetailsDialogState.ConfirmCirculationAction ?: return
+        _dialogState.update { null }
+        runCirculationAction(dialog.action)
+    }
+
+    private fun runCirculationAction(action: CirculationAction) {
+        if (circulationJob?.isActive == true) return
+        circulationJob = componentScope.launch {
+            isCirculationActionLoading.update { true }
+            val result = when (action) {
+                CirculationAction.JoinWaitlist -> joinWaitlistUseCase(params.bookId).map { }
+                CirculationAction.LeaveWaitlist -> leaveWaitlistUseCase(params.bookId)
+                is CirculationAction.CancelReservation -> cancelReservationUseCase(action.reservationId).map { }
+                CirculationAction.Reserve -> Result.success(Unit)
+            }
+            result
+                .onSuccess { reloadAfterCirculationChange() }
+                .onFailure { throwable ->
+                    snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
+                    loadCirculation()
+                }
+            isCirculationActionLoading.update { false }
+        }
+    }
+
+    private fun showReturnDatePicker() {
+        val maxLoanDays = bookDetails?.maxLoanDays ?: return
+        val maxDate = Clock.System.todayIn(TimeZone.currentSystemDefault()).plus(DatePeriod(days = maxLoanDays))
+        _dialogState.update {
+            BookDetailsDialogState.ReturnDatePickerDialog(
+                maxDateMillis = maxDate.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+            )
+        }
+    }
+
+    override fun onConfirmDate(dateMillis: Long) {
+        if (circulationJob?.isActive == true) return
+        val returnDate = Instant.fromEpochMilliseconds(dateMillis).toLocalDateTime(TimeZone.UTC).date
+        _dialogState.update { null }
+        circulationJob = componentScope.launch {
+            isCirculationActionLoading.update { true }
+            reserveBookUseCase(bookId = params.bookId, returnDeadline = returnDate)
+                .onSuccess { reservation ->
+                    reservation.pickupDeadline?.let { pickupDeadline ->
+                        _dialogState.update {
+                            BookDetailsDialogState.MessageDialog(
+                                message = StringValue.StringResource(
+                                    Strings.reserved_message,
+                                    listOf(formatDateTime(pickupDeadline)),
+                                ),
+                            )
+                        }
+                    }
+                    reloadAfterCirculationChange()
+                }
+                .onFailure { throwable ->
+                    _dialogState.update { BookDetailsDialogState.MessageDialog(throwable.toErrorMessage()) }
+                    loadCirculation()
+                }
+            isCirculationActionLoading.update { false }
         }
     }
 
@@ -275,55 +401,10 @@ internal class BookDetailsComponentImpl(
         }
     }
 
-    @OptIn(ExperimentalTime::class)
-    override fun onReserveClick() {
-        componentScope.launch {
-            getMaxReservationDate(
-                bookId = params.bookId
-            ).onSuccess { maxDate ->
-                _dialogState.update {
-                    BookDetailsDialogState.ReturnDatePickerDialog(
-                        maxDateMillis = maxDate.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
-                    )
-                }
-            }.onFailure { throwable ->
-                _dialogState.update {
-                    BookDetailsDialogState.MessageDialog(
-                        message = getErrorMessage(throwable)
-                    )
-                }
-            }
-        }
-    }
-
     override fun onDismissDialog() {
         val sheet = _dialogState.value as? BookDetailsDialogState.ReviewSheet
         if (sheet?.isSaving == true) return
         _dialogState.update { null }
-    }
-
-    @OptIn(ExperimentalTime::class)
-    override fun onConfirmDate(dateMillis: Long) {
-        componentScope.launch {
-            val returnDate = Instant.fromEpochMilliseconds(dateMillis)
-                .toLocalDateTime(TimeZone.UTC).date
-            reserveBookUseCase(
-                bookId = params.bookId,
-                returnDate = returnDate
-            ).onSuccess { reservationResult ->
-                _dialogState.update {
-                    BookDetailsDialogState.MessageDialog(
-                        message = StringValue.RawString(reservationResult.displayMessage),
-                    )
-                }
-            }.onFailure { throwable ->
-                _dialogState.update {
-                    BookDetailsDialogState.MessageDialog(
-                        message = getErrorMessage(throwable)
-                    )
-                }
-            }
-        }
     }
 
     override fun onRefresh() {

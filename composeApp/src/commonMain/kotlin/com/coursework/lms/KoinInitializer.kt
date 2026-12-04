@@ -5,6 +5,9 @@ import com.coursework.lms.core.presentation.externalActivityLauncher.di.external
 import com.coursework.lms.data.auth.di.authDataModule
 import com.coursework.lms.data.bookDetails.di.bookDetailsDataModule
 import com.coursework.lms.data.books.di.booksDataModule
+import com.coursework.lms.data.reservations.di.reservationsDataModule
+import com.coursework.lms.domain.reservations.di.reservationsDomainModule
+import com.coursework.lms.featureReservations.di.reservationsModule
 import com.coursework.lms.data.tokenStore.impl.di.tokenStoreModule
 import com.coursework.lms.data.user.di.userDataModule
 import com.coursework.lms.domain.auth.di.authDomainModule
@@ -40,6 +43,9 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             userDomainModule,
             booksDomainModule,
             bookDetailsDomainModule,
+            reservationsDataModule,
+            reservationsDomainModule,
+            reservationsModule,
             coreBooksModule,
             rootModule,
             mainModule,

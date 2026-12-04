@@ -13,6 +13,7 @@ internal data class BookDetailsScreenViewState(
     val screenTitleWhileLoading: String = "",
     val dataLoadingState: DataLoadingState = DataLoadingState.Loading,
     val bookDetails: BookDetailsViewState? = null,
+    val circulation: CirculationViewState = CirculationViewState(),
     val ratingDistribution: RatingDistributionViewState = RatingDistributionViewState(),
     val topReviews: ComposeList<BookReviewViewState> = emptyComposeList(),
     val showToAllReviewsButton: Boolean = false,
@@ -38,11 +39,10 @@ internal data class BookDetailsViewState(
     val language: String?,
     val owner: String?,
     val isFavourite: Boolean,
-    val isReserveButtonLoading: Boolean = false,
+    val isAvailable: Boolean,
+    val maxLoanDays: Int,
     val rating: Float?,
-) {
-    val showBookButton = copiesAvailable > 0
-}
+)
 
 @Immutable
 internal sealed interface BookDetailsDialogState {
@@ -54,6 +54,10 @@ internal sealed interface BookDetailsDialogState {
 
     data class MessageDialog(
         val message: StringValue
+    ) : BookDetailsDialogState
+
+    data class ConfirmCirculationAction(
+        val action: CirculationAction,
     ) : BookDetailsDialogState
 
     data class ReviewSheet(

@@ -2,11 +2,9 @@ package com.coursework.lms.domain.bookDetails.repository
 
 import com.coursework.lms.core.paging.PagingResult
 import com.coursework.lms.domain.bookDetails.model.BookDetails
-import com.coursework.lms.domain.bookDetails.model.ReserveBook
 import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
 import com.coursework.lms.domain.bookDetails.model.reviews.BookReviewSummary
 import com.coursework.lms.domain.common.model.NamedItem
-import kotlinx.datetime.LocalDate
 
 interface BookDetailsRepository {
 
@@ -30,8 +28,4 @@ interface BookDetailsRepository {
     suspend fun saveMyReview(bookId: Long, stars: Int, text: String?): Result<BookReview>
 
     suspend fun deleteMyReview(bookId: Long): Result<Unit>
-
-    suspend fun getMaxReservationDate(bookId: Long): Result<LocalDate>
-
-    suspend fun reserveBook(bookId: Long, returnDate: LocalDate): Result<ReserveBook>
 }

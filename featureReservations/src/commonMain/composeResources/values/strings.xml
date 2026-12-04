@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reservations">Reservations</string>
+    <string name="waitlist">Waitlist</string>
+    <string name="status_reserved">Reserved</string>
+    <string name="status_borrowed">Borrowed</string>
+    <string name="status_returned">Returned</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_expired">Expired</string>
+    <string name="pick_up_by">Pick up by %1$s</string>
+    <string name="return_by">Return by %1$s</string>
+    <string name="overdue_was_due">Overdue, was due %1$s</string>
+    <string name="place_in_line">#%1$d in line</string>
+    <string name="offer_until">A copy is held for you until %1$s</string>
+    <string name="cancel_reservation">Cancel reservation</string>
+    <string name="leave_waitlist">Leave waitlist</string>
+    <string name="cancel_reservation_question">Cancel this reservation? The copy goes back on the shelf.</string>
+    <string name="leave_waitlist_question">Leave the waitlist? You lose your place in line.</string>
+    <string name="keep">Keep</string>
+    <string name="no_reservations">You have no reservations yet</string>
+    <string name="no_waitlist">You are not waiting for any book</string>
+</resources>

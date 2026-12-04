@@ -62,7 +62,14 @@ import lms.featurebookdetails.generated.resources.edition
 import lms.featurebookdetails.generated.resources.no_available_copies
 import lms.featurebookdetails.generated.resources.published_by
 import lms.featurebookdetails.generated.resources.published_in
+import com.coursework.lms.core.ui.TextButton
+import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
+import com.coursework.lms.featureBookDetails.impl.details.api.CirculationViewState
 import lms.featurebookdetails.generated.resources.added_by
+import lms.featurebookdetails.generated.resources.cancel_reservation
+import lms.featurebookdetails.generated.resources.join_waitlist
+import lms.featurebookdetails.generated.resources.leave_waitlist
+import org.jetbrains.compose.resources.StringResource
 import lms.featurebookdetails.generated.resources.reserve
 import lms.featurebookdetails.generated.resources.total_copies
 import lms.featurebookdetails.generated.resources.university
@@ -172,11 +179,19 @@ private fun LazyListScope.bookDetailsContent(
         ActionButtons(
             showDownloadButton = bookDetails.hasPdfVersion,
             onDownloadPdfClick = callbacks::onDownloadPdfClick,
-            showReserveButton = bookDetails.showBookButton,
-            onReserveBookClick = callbacks::onReserveClick,
+            circulation = state.circulation,
+            onCirculationActionClick = callbacks::onCirculationActionClick,
             isFavourite = bookDetails.isFavourite,
             onFavouriteClick = callbacks::onFavouriteClick,
         )
+    }
+    if (state.circulation.text != null || state.circulation.secondaryAction != null) {
+        item("circulation_status") {
+            CirculationStatus(
+                circulation = state.circulation,
+                onActionClick = callbacks::onCirculationActionClick,
+            )
+        }
     }
     detailsPart(
         bookDetails = bookDetails
@@ -201,8 +216,8 @@ private fun LazyListScope.bookDetailsContent(
 private fun ActionButtons(
     showDownloadButton: Boolean,
     onDownloadPdfClick: () -> Unit,
-    showReserveButton: Boolean,
-    onReserveBookClick: () -> Unit,
+    circulation: CirculationViewState,
+    onCirculationActionClick: (CirculationAction) -> Unit,
     isFavourite: Boolean,
     onFavouriteClick: () -> Unit,
 ) {
@@ -219,10 +234,11 @@ private fun ActionButtons(
                 onClick = onDownloadPdfClick
             )
         }
-        if (showReserveButton) {
+        circulation.primaryAction?.let { action ->
             PrimaryButton(
-                text = stringResource(Strings.reserve),
-                onClick = onReserveBookClick,
+                text = stringResource(action.title()),
+                onClick = { onCirculationActionClick(action) },
+                isLoading = circulation.isActionLoading,
             )
         }
         Spacer(Modifier.weight(1f))
@@ -246,6 +262,40 @@ private fun ActionButtons(
                 tint = Color.Unspecified // TODO: add favourite color
             )
         }
+    }
+}
+
+@Composable
+private fun CirculationStatus(
+    circulation: CirculationViewState,
+    onActionClick: (CirculationAction) -> Unit,
+) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+    ) {
+        circulation.text?.let { text ->
+            Text(
+                text = text.get(),
+                color = if (circulation.isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        circulation.secondaryAction?.let { action ->
+            TextButton(
+                text = stringResource(action.title()),
+                onClick = { onActionClick(action) },
+                enabled = !circulation.isActionLoading,
+            )
+        }
+    }
+}
+
+internal fun CirculationAction.title(): StringResource {
+    return when (this) {
+        CirculationAction.Reserve -> Strings.reserve
+        CirculationAction.JoinWaitlist -> Strings.join_waitlist
+        CirculationAction.LeaveWaitlist -> Strings.leave_waitlist
+        is CirculationAction.CancelReservation -> Strings.cancel_reservation
     }
 }
 

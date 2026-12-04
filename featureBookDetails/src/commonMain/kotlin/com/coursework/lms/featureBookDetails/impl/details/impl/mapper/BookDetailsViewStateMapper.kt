@@ -26,6 +26,8 @@ internal class BookDetailsViewStateMapper : Mapper<BookDetails, BookDetailsViewS
             language = from.language,
             owner = from.owner?.displayName,
             isFavourite = from.isFavourite,
+            isAvailable = from.isAvailable,
+            maxLoanDays = from.maxLoanDays,
             rating = from.rating,
         )
     }

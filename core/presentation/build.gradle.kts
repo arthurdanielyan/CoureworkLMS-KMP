@@ -11,6 +11,7 @@ kotlin {
             api(libs.koin.core)
 
             implementation(libs.kotlinx.serialization.json)
+            api(libs.kotlinx.datetime)
 
             api(projects.core.paging)
             implementation(projects.core.utils)

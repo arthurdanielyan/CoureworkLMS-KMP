@@ -14,6 +14,7 @@ val mainModule = module {
                 searchBooksRootComponentFactory = get(),
                 favouritesComponentFactory = get(),
                 myAddedBooksComponentFactory = get(),
+                reservationsComponentFactory = get(),
             )
         }
     }

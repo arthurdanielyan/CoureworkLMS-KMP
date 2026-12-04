@@ -30,4 +30,16 @@
     <string name="review_text_hint">Share what you thought (optional)</string>
     <string name="added_by">Added by</string>
     <string name="university">University</string>
+    <string name="join_waitlist">Join waitlist</string>
+    <string name="leave_waitlist">Leave waitlist</string>
+    <string name="cancel_reservation">Cancel reservation</string>
+    <string name="reserved_pick_up_by">Reserved for you. Pick it up by %1$s</string>
+    <string name="borrowed_return_by">Borrowed. Return it by %1$s</string>
+    <string name="overdue_was_due">Overdue, it was due %1$s</string>
+    <string name="place_in_line">You are #%1$d in line</string>
+    <string name="offer_until">A copy is held for you until %1$s. Reserve it before then.</string>
+    <string name="reserved_message">Reserved. Pick it up by %1$s.</string>
+    <string name="cancel_reservation_question">Cancel this reservation? The copy goes back on the shelf.</string>
+    <string name="leave_waitlist_question">Leave the waitlist? You lose your place in line.</string>
+    <string name="keep">Keep</string>
 </resources>
