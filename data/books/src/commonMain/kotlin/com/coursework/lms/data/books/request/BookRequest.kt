@@ -13,7 +13,7 @@ internal data class BookRequest(
     @SerialName("publication_year") val publicationYear: Int?,
     @SerialName("edition") val edition: String?,
     @SerialName("category_ids") val categoryIds: List<Int>,
-    @SerialName("language_id") val languageId: Int?,
+    @SerialName("language_id") val languageId: Int,
     @SerialName("total_copies") val totalCopies: Int?,
     @SerialName("max_loan_days") val maxLoanDays: Int?,
 )

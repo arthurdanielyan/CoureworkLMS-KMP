@@ -7,6 +7,7 @@ import com.coursework.lms.featureEditBook.api.EditBookDetailsViewState
 import com.coursework.lms.featureEditBook.impl.mapper.BookDraftMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class BookDraftMapperTest {
@@ -67,7 +68,9 @@ class BookDraftMapperTest {
     }
 
     @Test
-    fun noLanguageSelected() {
-        assertNull(mapper.map(form.copy(languages = emptyList<FilterViewState>().toComposeList())).languageId)
+    fun noLanguageSelectedIsRejected() {
+        assertFailsWith<IllegalStateException> {
+            mapper.map(form.copy(languages = emptyList<FilterViewState>().toComposeList()))
+        }
     }
 }

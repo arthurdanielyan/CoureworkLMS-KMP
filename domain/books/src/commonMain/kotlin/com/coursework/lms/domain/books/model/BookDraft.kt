@@ -9,7 +9,7 @@ data class BookDraft(
     val publicationYear: Int?,
     val edition: String?,
     val categoryIds: List<Int>,
-    val languageId: Int?,
+    val languageId: Int,
     val totalCopies: Int? = null,
     val maxLoanDays: Int? = null,
 )

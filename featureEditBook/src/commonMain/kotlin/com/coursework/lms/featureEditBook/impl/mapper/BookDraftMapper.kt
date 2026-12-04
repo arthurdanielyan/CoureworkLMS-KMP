@@ -17,7 +17,7 @@ internal class BookDraftMapper : Mapper<EditBookDetailsViewState, BookDraft> {
             publicationYear = from.publicationYearInput.toIntOrNull(),
             edition = from.editionInput,
             categoryIds = from.categories.filter { it.isSelected }.map { it.id },
-            languageId = from.languages.firstOrNull { it.isSelected }?.id,
+            languageId = checkNotNull(from.languages.firstOrNull { it.isSelected }?.id),
             totalCopies = if (from.showCopiesInput) from.totalCopiesInput.toIntOrNull() else null,
             maxLoanDays = if (from.showCopiesInput) from.maxLoanDaysInput.toIntOrNull() else null,
         )
