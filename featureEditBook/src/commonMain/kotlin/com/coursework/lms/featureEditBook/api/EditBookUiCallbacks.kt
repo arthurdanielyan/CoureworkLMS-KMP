@@ -1,7 +1,6 @@
 package com.coursework.lms.featureEditBook.api
 
 import androidx.compose.runtime.Immutable
-import coil3.Uri
 import com.coursework.lms.core.presentation.filters.FilterViewState
 
 @Immutable
@@ -10,6 +9,7 @@ interface EditBookUiCallbacks {
     fun onBackClick()
     fun onTitleType(newValue: String)
     fun onSubtitleType(newValue: String)
+    fun onDescriptionType(newValue: String)
     fun onAuthorsType(newValue: String)
     fun onPublisherType(newValue: String)
     fun onPublicationYearType(newValue: String)
@@ -22,7 +22,7 @@ interface EditBookUiCallbacks {
     fun onRemovePdf()
     fun onOpenPdf()
     fun onRemoveImageClick()
-    fun onReferenceCheckedStateChanged(checked: Boolean)
     fun onCancelClick()
     fun onPublishClick()
+    fun onRefresh()
 }

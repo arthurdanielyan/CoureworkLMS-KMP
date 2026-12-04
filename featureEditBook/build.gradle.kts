@@ -13,7 +13,11 @@ kotlin {
             implementation(projects.core.presentation)
             implementation(projects.core.utils)
             implementation(projects.domain.bookDetails)
+            implementation(projects.domain.books)
             implementation(projects.root.api)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
     }
 }

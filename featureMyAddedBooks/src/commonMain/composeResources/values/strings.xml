@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="delete_book_question">Delete “%1$s”? This can\'t be undone.</string>
+    <string name="delete">Delete</string>
+    <string name="keep">Keep</string>
+    <string name="book_deleted">Book deleted</string>
+    <string name="no_added_books">You haven\'t added any books yet</string>
+</resources>

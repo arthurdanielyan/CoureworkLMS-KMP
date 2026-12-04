@@ -2,7 +2,12 @@ package com.coursework.lms.data.books.di
 
 import com.coursework.lms.data.books.BooksApi
 import com.coursework.lms.data.books.BooksRepositoryImpl
+import com.coursework.lms.data.books.ManageBooksApi
+import com.coursework.lms.data.books.ManageBooksRepositoryImpl
 import com.coursework.lms.data.books.mapper.BookMapper
+import com.coursework.lms.data.books.mapper.BookRequestMapper
+import com.coursework.lms.data.books.mapper.ImageContentTypeMapper
+import com.coursework.lms.domain.books.repository.ManageBooksRepository
 import com.coursework.lms.data.books.mapper.BooksQueryMapper
 import com.coursework.lms.domain.books.repository.BooksRepository
 import org.koin.core.module.Module
@@ -22,6 +27,23 @@ val booksDataModule = module {
 
     factory { BookMapper() }
     factoryOf(::BooksQueryMapper)
+
+    factory {
+        ManageBooksApi(
+            httpClient = get(),
+        )
+    }
+
+    factoryOf(::BookRequestMapper)
+    factoryOf(::ImageContentTypeMapper)
+
+    single<ManageBooksRepository> {
+        ManageBooksRepositoryImpl(
+            manageBooksApi = get(),
+            bookRequestMapper = get(),
+            imageContentTypeMapper = get(),
+        )
+    }
 
     single<BooksRepository> {
         BooksRepositoryImpl(

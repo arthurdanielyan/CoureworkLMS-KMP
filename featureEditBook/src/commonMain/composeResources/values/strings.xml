@@ -10,7 +10,7 @@
     <string name="authors_label">Book authors separated by commas *</string>
     <string name="authors_placeholder">Authors</string>
 
-    <string name="publisher_label">Publisher</string>
+    <string name="publisher_label">Publisher *</string>
     <string name="edition_label">Edition</string>
 
     <string name="categories_label">Book categories separated by commas</string>
@@ -30,5 +30,7 @@
     <string name="cover_uploaded">Cover image uploaded</string>
 
     <string name="publish">Publish</string>
+    <string name="description_label">Description *</string>
+    <string name="book_saved">Book saved</string>
     <string name="no_pdf_viewer">No PDF viewer found</string>
 </resources>

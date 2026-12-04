@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
@@ -34,7 +32,6 @@ import com.coursework.lms.core.ui.PrimaryButton
 import com.coursework.lms.core.ui.SecondaryButton
 import com.coursework.lms.core.ui.SpacerWidth
 import com.coursework.lms.core.ui.TextField
-import com.coursework.lms.core.ui.clickableWithoutIndication
 import com.coursework.lms.core.presentation.filters.FilterSection
 import com.coursework.lms.core.ui.topBar.TopBarWithBackButton
 import com.coursework.lms.core.ui.extensions.isKeyboardVisible
@@ -47,9 +44,9 @@ import com.coursework.lms.core.presentation.resources.cancel
 import com.coursework.lms.core.presentation.resources.categories
 import com.coursework.lms.core.presentation.resources.language
 import com.coursework.lms.core.presentation.resources.publication_year
-import com.coursework.lms.core.presentation.resources.reference_only
 import lms.featureeditbook.generated.resources.authors_label
 import lms.featureeditbook.generated.resources.authors_placeholder
+import lms.featureeditbook.generated.resources.description_label
 import lms.featureeditbook.generated.resources.edition_label
 import lms.featureeditbook.generated.resources.publish
 import lms.featureeditbook.generated.resources.publisher_label
@@ -96,7 +93,7 @@ private fun EditBookScreen(
                 .fillMaxSize()
                 .padding(16.dp),
             dataLoadingState = state.dataLoadingState,
-            onRefresh = {}
+            onRefresh = callbacks::onRefresh,
         ) {
             EditBookScreenContent(
                 state = state,
@@ -155,6 +152,14 @@ private fun EditBookScreenContent(
             label = stringResource(Strings.subtitle_label),
         )
         TextField(
+            value = state.details.descriptionInput,
+            onValueChange = callbacks::onDescriptionType,
+            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(Strings.description_label),
+            isError = state.details.descriptionInput.isBlank(),
+            errorMessageEnabled = true,
+        )
+        TextField(
             value = state.details.authorsInput,
             onValueChange = callbacks::onAuthorsType,
             modifier = Modifier.fillMaxWidth(),
@@ -168,6 +173,8 @@ private fun EditBookScreenContent(
             onValueChange = callbacks::onPublisherType,
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(Strings.publisher_label),
+            isError = state.details.publisherInput.isBlank(),
+            errorMessageEnabled = true,
         )
         TextField(
             value = state.details.publicationYearInput,
@@ -184,16 +191,18 @@ private fun EditBookScreenContent(
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(Strings.edition_label),
         )
-        TextField(
-            value = state.details.totalCopiesInput,
-            onValueChange = callbacks::onTotalCopiesType,
-            keyboardType = KeyboardType.Number,
-            modifier = Modifier.fillMaxWidth(),
-            label = stringResource(Strings.total_copies_label),
-            placeholder = stringResource(Strings.total_copies_placeholder),
-            isError = state.details.isTotalCopiesInputValid.not(),
-            errorMessageEnabled = true,
-        )
+        if (state.details.showCopiesInput) {
+            TextField(
+                value = state.details.totalCopiesInput,
+                onValueChange = callbacks::onTotalCopiesType,
+                keyboardType = KeyboardType.Number,
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(Strings.total_copies_label),
+                placeholder = stringResource(Strings.total_copies_placeholder),
+                isError = state.details.isTotalCopiesInputValid.not(),
+                errorMessageEnabled = true,
+            )
+        }
         FilterSection(
             modifier = Modifier
                 .padding(vertical = 8.dp),
@@ -221,25 +230,6 @@ private fun EditBookScreenContent(
         )
         Row(
             modifier = Modifier
-                .clickableWithoutIndication(
-                    onClick = {
-                        callbacks.onReferenceCheckedStateChanged(state.details.isReferenceOnlyChecked.not())
-                    }
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Checkbox(
-                checked = state.details.isReferenceOnlyChecked,
-                onCheckedChange = callbacks::onReferenceCheckedStateChanged,
-            )
-            Text(
-                text = stringResource(CoreStrings.reference_only),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        Row(
-            modifier = Modifier
                 .fillMaxWidth(),
         ) {
             SecondaryButton(
@@ -251,7 +241,9 @@ private fun EditBookScreenContent(
             PrimaryButton(
                 modifier = Modifier.weight(1f),
                 text = stringResource(Strings.publish),
-                onClick = callbacks::onPublishClick
+                onClick = callbacks::onPublishClick,
+                enabled = state.details.canPublish,
+                isLoading = state.isSaving,
             )
         }
     }

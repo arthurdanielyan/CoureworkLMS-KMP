@@ -12,29 +12,36 @@ data class EditBookViewState(
     val topBarTitle: StringValue = StringValue.RawString(""),
     val details: EditBookDetailsViewState = EditBookDetailsViewState(),
     val dataLoadingState: DataLoadingState = DataLoadingState.Loading,
+    val isSaving: Boolean = false,
 )
 
 @Immutable
 data class EditBookDetailsViewState(
     val titleInput: String = "",
-    val subtitleInput: String = "", // optional
+    val subtitleInput: String = "",
+    val descriptionInput: String = "",
     val authorsInput: String = "",
-    val publisherInput: String = "", // optional
-    val publicationYearInput: String = "", // optional
-    val editionInput: String = "", // optional
-    val categories: ComposeList<FilterViewState> = emptyComposeList(), // optional
-    val languages: ComposeList<FilterViewState> = emptyComposeList(), // optional
-    val bookPdf: BookPdfViewState = BookPdfViewState(), // optional
-    val coverImage: CoverImageViewState = CoverImageViewState(), // optional
+    val publisherInput: String = "",
+    val publicationYearInput: String = "",
+    val editionInput: String = "",
+    val categories: ComposeList<FilterViewState> = emptyComposeList(),
+    val languages: ComposeList<FilterViewState> = emptyComposeList(),
+    val bookPdf: BookPdfViewState = BookPdfViewState(),
+    val coverImage: CoverImageViewState = CoverImageViewState(),
+    val showCopiesInput: Boolean = false,
     val totalCopiesInput: String = "",
-    val isReferenceOnlyChecked: Boolean = false,
 ) {
 
-    val isTotalCopiesInputValid = totalCopiesInput.isNotBlank() &&
-            totalCopiesInput.all { it.isDigit() }
+    val isTotalCopiesInputValid = !showCopiesInput || (totalCopiesInput.isNotBlank() && totalCopiesInput.all { it.isDigit() })
 
     val isPublicationYearInputValid = publicationYearInput.all { it.isDigit() }
 
+    val canPublish = titleInput.isNotBlank() &&
+        descriptionInput.isNotBlank() &&
+        authorsInput.isNotBlank() &&
+        publisherInput.isNotBlank() &&
+        isPublicationYearInputValid &&
+        isTotalCopiesInputValid
 }
 
 @Immutable

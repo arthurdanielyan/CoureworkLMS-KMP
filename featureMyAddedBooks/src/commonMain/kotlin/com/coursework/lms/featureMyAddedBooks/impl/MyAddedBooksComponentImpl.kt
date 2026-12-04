@@ -1,27 +1,34 @@
 package com.coursework.lms.featureMyAddedBooks.impl
 
+import com.arkivanov.essenty.lifecycle.doOnResume
 import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.paging.Pager
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.mapper.BookViewStateMapper
-import com.coursework.lms.core.presentation.viewState.DataLoadingState
+import com.coursework.lms.core.presentation.snackbar.SnackbarMessageSender
+import com.coursework.lms.core.presentation.viewState.StringValue
+import com.coursework.lms.core.presentation.viewState.toErrorMessage
 import com.coursework.lms.core.utils.mapList
-import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.domain.books.model.Book
+import com.coursework.lms.domain.books.usecase.DeleteBookUseCase
 import com.coursework.lms.domain.books.usecase.GetMyBooksUseCase
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksUiCallbacks
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksViewState
 import com.coursework.lms.root.api.RootScreenConfig
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import lms.featuremyaddedbooks.generated.resources.book_deleted
+import lms.featuremyaddedbooks.generated.resources.Res.string as Strings
 
-@OptIn(ExperimentalCoroutinesApi::class)
 internal class MyAddedBooksComponentImpl(
     appComponentContext: AppComponentContext,
     private val getMyBooks: GetMyBooksUseCase,
+    private val deleteBookUseCase: DeleteBookUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
+    private val snackbarMessageSender: SnackbarMessageSender,
 ) : MyAddedBooksComponent,
     MyAddedBooksUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -30,14 +37,8 @@ internal class MyAddedBooksComponentImpl(
         const val BooksPerPage = 20
     }
 
-    private val dataLoadingState = MutableStateFlow(DataLoadingState.Loading)
-
-    override val uiState = dataLoadingState.mapLatest { dataLoadingState ->
-
-        MyAddedBooksViewState(
-            dataLoadingState = dataLoadingState,
-        )
-    }.stateInWhileSubscribed(componentScope, MyAddedBooksViewState())
+    private val _uiState = MutableStateFlow(MyAddedBooksViewState())
+    override val uiState = _uiState.asStateFlow()
 
     override val uiCallbacks = this
 
@@ -48,6 +49,17 @@ internal class MyAddedBooksComponentImpl(
         viewStateMapper = { books, _ -> bookViewStateMapper.mapList(books) },
     ) { page, size ->
         getMyBooks(GetMyBooksUseCase.Params(page = page, size = size)).getOrThrow()
+    }
+
+    init {
+        var isFirstResume = true
+        lifecycle.doOnResume {
+            if (isFirstResume) {
+                isFirstResume = false
+            } else {
+                booksPager.refreshLoadedPages()
+            }
+        }
     }
 
     override fun onRefresh() {
@@ -82,6 +94,25 @@ internal class MyAddedBooksComponentImpl(
     }
 
     override fun onRemoveBookClick(book: BookViewState) {
-        // TODO : Not yet implemented
+        _uiState.update { it.copy(bookToDelete = book) }
+    }
+
+    override fun onDismissDeleteClick() {
+        _uiState.update { it.copy(bookToDelete = null) }
+    }
+
+    override fun onConfirmDeleteClick() {
+        val book = _uiState.value.bookToDelete ?: return
+        _uiState.update { it.copy(bookToDelete = null) }
+        componentScope.launch {
+            deleteBookUseCase(book.id)
+                .onSuccess {
+                    booksPager.remove(book.id)
+                    snackbarMessageSender.sendSnackbarMessage(StringValue.StringResource(Strings.book_deleted))
+                }
+                .onFailure { throwable ->
+                    snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
+                }
+        }
     }
 }

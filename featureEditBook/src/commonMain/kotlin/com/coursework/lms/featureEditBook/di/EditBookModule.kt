@@ -2,6 +2,7 @@ package com.coursework.lms.featureEditBook.di
 
 import com.coursework.lms.featureEditBook.api.EditBookComponent
 import com.coursework.lms.featureEditBook.impl.EditBookComponentImpl
+import com.coursework.lms.featureEditBook.impl.mapper.BookDraftMapper
 import com.coursework.lms.featureEditBook.impl.mapper.EditBookViewStateMapper
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
@@ -15,8 +16,10 @@ val editBookModule = module {
                 getBookDetailsUseCase = get(),
                 getCategories = get(),
                 getLanguages = get(),
+                saveBookUseCase = get(),
                 filterViewStateMapper = get(),
                 editBookViewStateMapper = get(),
+                bookDraftMapper = get(),
                 externalActivityLauncher = get(),
                 snackbarMessageSender = get(),
             )
@@ -24,4 +27,5 @@ val editBookModule = module {
     }
 
     factoryOf(::EditBookViewStateMapper)
+    factoryOf(::BookDraftMapper)
 }

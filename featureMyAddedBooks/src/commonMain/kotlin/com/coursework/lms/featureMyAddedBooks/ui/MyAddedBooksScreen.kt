@@ -21,9 +21,20 @@ import com.coursework.lms.core.presentation.books.ui.BookListActions
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksUiCallbacks
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksViewState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import com.coursework.lms.core.ui.TextButton
 import com.coursework.lms.core.ui.resources.ic_add
+import lms.featuremyaddedbooks.generated.resources.delete
+import lms.featuremyaddedbooks.generated.resources.delete_book_question
+import lms.featuremyaddedbooks.generated.resources.keep
+import lms.featuremyaddedbooks.generated.resources.no_added_books
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
+import lms.featuremyaddedbooks.generated.resources.Res.string as Strings
 
 @Composable
 fun MyAddedBooksScreen(
@@ -53,6 +64,19 @@ private fun MyAddedBooksScreen(
         MyAddedBooksContent(
             callbacks = callbacks,
             booksPager = booksPager,
+        )
+    }
+
+    state.bookToDelete?.let { book ->
+        AlertDialog(
+            onDismissRequest = callbacks::onDismissDeleteClick,
+            text = { Text(text = stringResource(Strings.delete_book_question, book.title)) },
+            confirmButton = {
+                TextButton(text = stringResource(Strings.delete), onClick = callbacks::onConfirmDeleteClick)
+            },
+            dismissButton = {
+                TextButton(text = stringResource(Strings.keep), onClick = callbacks::onDismissDeleteClick)
+            },
         )
     }
 }
@@ -91,7 +115,7 @@ private fun MyAddedBooksContent(
                     onRemoveClick = callbacks::onRemoveBookClick,
                 ),
                 emptyListPlaceholder = {
-
+                    NoAddedBooks()
                 },
             )
         }
@@ -100,5 +124,15 @@ private fun MyAddedBooksContent(
 
 @Composable
 private fun NoAddedBooks() {
-
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+    ) {
+        Text(
+            text = stringResource(Strings.no_added_books),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
 }

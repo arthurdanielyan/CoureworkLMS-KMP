@@ -11,4 +11,6 @@ interface MyAddedBooksUiCallbacks {
     fun onBookClick(book: BookViewState)
     fun onModifyBookClick(book: BookViewState)
     fun onRemoveBookClick(book: BookViewState)
+    fun onConfirmDeleteClick()
+    fun onDismissDeleteClick()
 }

@@ -1,6 +1,8 @@
 package com.coursework.lms.domain.books.di
 
+import com.coursework.lms.domain.books.usecase.DeleteBookUseCase
 import com.coursework.lms.domain.books.usecase.DownloadPdfUseCase
+import com.coursework.lms.domain.books.usecase.SaveBookUseCase
 import com.coursework.lms.domain.books.usecase.GetBooksUseCase
 import com.coursework.lms.domain.books.usecase.GetFavouritesUseCase
 import com.coursework.lms.domain.books.usecase.GetMyBooksUseCase
@@ -14,4 +16,6 @@ val booksDomainModule = module {
     factoryOf(::GetMyBooksUseCase)
     factoryOf(::GetFavouritesUseCase)
     factoryOf(::SetFavouriteUseCase)
+    factoryOf(::SaveBookUseCase)
+    factoryOf(::DeleteBookUseCase)
 }
