@@ -14,7 +14,6 @@ val mainModule = module {
             MainComponentImpl(
                 appComponentContext = appComponentContext,
                 getUserTypeUseCase = get(),
-                logoutUseCase = get(),
                 getUnreadNotificationCountUseCase = get(),
                 searchBooksRootComponentFactory = get(),
                 favouritesComponentFactory = get(),
@@ -22,6 +21,7 @@ val mainModule = module {
                 reservationsComponentFactory = get(),
                 circulationComponentFactory = get(),
                 manageComponentFactory = get(),
+                profileComponentFactory = get(),
                 bottomBarTypeMapper = get(),
                 mainScreenConfigMapper = get(),
                 bottomBarItemMapper = get(),

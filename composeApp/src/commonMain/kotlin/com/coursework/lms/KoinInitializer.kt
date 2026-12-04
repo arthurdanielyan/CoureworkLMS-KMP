@@ -9,6 +9,7 @@ import com.coursework.lms.data.books.di.booksDataModule
 import com.coursework.lms.domain.admin.di.adminDomainModule
 import com.coursework.lms.featureCirculation.di.circulationModule
 import com.coursework.lms.featureManage.di.manageModule
+import com.coursework.lms.featureProfile.di.profileModule
 import com.coursework.lms.data.common.di.dataCommonModule
 import com.coursework.lms.data.notifications.di.notificationsDataModule
 import com.coursework.lms.data.reservations.di.reservationsDataModule
@@ -62,6 +63,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             adminDomainModule,
             circulationModule,
             manageModule,
+            profileModule,
             coreBooksModule,
             rootModule,
             mainModule,

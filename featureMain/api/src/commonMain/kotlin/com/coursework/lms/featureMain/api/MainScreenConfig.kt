@@ -23,4 +23,7 @@ sealed interface MainScreenConfig : ScreenConfig {
 
     @Serializable
     data object ManageConfig : MainScreenConfig
+
+    @Serializable
+    data object ProfileConfig : MainScreenConfig
 }

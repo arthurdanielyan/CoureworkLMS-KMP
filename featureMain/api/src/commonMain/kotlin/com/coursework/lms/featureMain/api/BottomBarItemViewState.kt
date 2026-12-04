@@ -9,6 +9,8 @@ import com.coursework.lms.featureMain.api.resources.books
 import com.coursework.lms.featureMain.api.resources.circulation
 import com.coursework.lms.featureMain.api.resources.ic_circulation
 import com.coursework.lms.featureMain.api.resources.ic_manage
+import com.coursework.lms.featureMain.api.resources.ic_profile
+import com.coursework.lms.featureMain.api.resources.profile
 import com.coursework.lms.featureMain.api.resources.ic_reservations
 import com.coursework.lms.featureMain.api.resources.manage
 import com.coursework.lms.featureMain.api.resources.my_books
@@ -30,6 +32,7 @@ sealed interface BottomBarType {
             BottomBarItemViewState.Search,
             BottomBarItemViewState.Favourites,
             BottomBarItemViewState.Reservations,
+            BottomBarItemViewState.Profile,
         )
     }
 
@@ -39,6 +42,7 @@ sealed interface BottomBarType {
             BottomBarItemViewState.Favourites,
             BottomBarItemViewState.Reservations,
             BottomBarItemViewState.MyBooks,
+            BottomBarItemViewState.Profile,
         )
     }
 
@@ -48,6 +52,7 @@ sealed interface BottomBarType {
             BottomBarItemViewState.Circulation,
             BottomBarItemViewState.Manage,
             BottomBarItemViewState.UniversityBooks,
+            BottomBarItemViewState.Profile,
         )
     }
 }
@@ -90,5 +95,10 @@ enum class BottomBarItemViewState(
     UniversityBooks(
         titleKey = Strings.books,
         icon = Drawables.ic_books,
+    ),
+
+    Profile(
+        titleKey = Strings.profile,
+        icon = Drawables.ic_profile,
     ),
 }

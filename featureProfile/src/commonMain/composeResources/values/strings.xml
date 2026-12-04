@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="role_student">Student</string>
+    <string name="role_teacher">Teacher</string>
+    <string name="role_admin">Admin</string>
+    <string name="name">Name</string>
+    <string name="email">Email</string>
+    <string name="role">Role</string>
+    <string name="change_name">Change name</string>
+    <string name="change_password">Change password</string>
+    <string name="log_out">Log out</string>
+    <string name="full_name">Full name</string>
+    <string name="current_password">Current password</string>
+    <string name="new_password">New password</string>
+    <string name="confirm_password">Repeat new password</string>
+    <string name="passwords_mismatch">Passwords don\'t match</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="name_changed">Name updated</string>
+    <string name="password_changed">Password changed. Other devices were logged out.</string>
+    <string name="log_out_question">Log out of this device?</string>
+</resources>

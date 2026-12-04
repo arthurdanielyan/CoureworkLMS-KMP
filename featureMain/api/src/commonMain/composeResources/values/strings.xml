@@ -7,5 +7,6 @@
     <string name="circulation">Circulation</string>
     <string name="manage">Manage</string>
     <string name="books">Books</string>
+    <string name="profile">Profile</string>
     <string name="home_title">Polytech Library</string>
 </resources>

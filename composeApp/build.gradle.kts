@@ -63,6 +63,7 @@ kotlin {
             implementation(projects.domain.admin)
             implementation(projects.featureCirculation)
             implementation(projects.featureManage)
+            implementation(projects.featureProfile)
             implementation(projects.domain.auth)
             implementation(projects.domain.user)
             implementation(projects.domain.books)

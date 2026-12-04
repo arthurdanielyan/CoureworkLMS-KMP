@@ -23,6 +23,8 @@ import com.coursework.lms.featureCirculation.api.CirculationComponent
 import com.coursework.lms.featureCirculation.ui.CirculationScreen
 import com.coursework.lms.featureManage.api.ManageComponent
 import com.coursework.lms.featureManage.ui.ManageScreen
+import com.coursework.lms.featureProfile.api.ProfileComponent
+import com.coursework.lms.featureProfile.ui.ProfileScreen
 import com.coursework.lms.featureReservations.api.ReservationsComponent
 import com.coursework.lms.featureReservations.ui.ReservationsScreen
 import com.coursework.lms.featureSearchBooks.api.SearchBooksRootComponent
@@ -49,7 +51,6 @@ fun MainScreen(
                 MainTopBar(
                     unreadNotificationCount = state.unreadNotificationCount,
                     onNotificationsClick = callbacks::onNotificationsClick,
-                    onLogoutClick = callbacks::onLogoutClick,
                 )
             }
             when (val child = it.instance) {
@@ -72,6 +73,10 @@ fun MainScreen(
 
                 is ManageComponent -> TabWithTopBar(topBar = topBar) {
                     ManageScreen(child)
+                }
+
+                is ProfileComponent -> TabWithTopBar(topBar = topBar) {
+                    ProfileScreen(child)
                 }
 
                 is MyAddedBooksComponent -> TabWithTopBar(topBar = topBar) {

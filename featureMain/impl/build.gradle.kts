@@ -21,6 +21,7 @@ kotlin {
             implementation(projects.featureReservations)
             implementation(projects.featureCirculation)
             implementation(projects.featureManage)
+            implementation(projects.featureProfile)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

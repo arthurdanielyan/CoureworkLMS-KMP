@@ -29,6 +29,7 @@ internal class MainScreenConfigMapper : Mapper<BottomBarItemViewState, MainScree
             BottomBarItemViewState.UniversityBooks -> MainScreenConfig.MyAddedBooksConfig
             BottomBarItemViewState.Circulation -> MainScreenConfig.CirculationConfig
             BottomBarItemViewState.Manage -> MainScreenConfig.ManageConfig
+            BottomBarItemViewState.Profile -> MainScreenConfig.ProfileConfig
         }
     }
 }
@@ -47,6 +48,7 @@ internal class BottomBarItemMapper : ParameterizedMapper<MainScreenConfig, Botto
             }
             MainScreenConfig.CirculationConfig -> BottomBarItemViewState.Circulation
             MainScreenConfig.ManageConfig -> BottomBarItemViewState.Manage
+            MainScreenConfig.ProfileConfig -> BottomBarItemViewState.Profile
         }
     }
 }

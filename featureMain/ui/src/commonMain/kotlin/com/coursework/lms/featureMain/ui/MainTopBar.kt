@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.coursework.lms.core.ui.IconButton
 import com.coursework.lms.core.ui.resources.app_icon
 import com.coursework.lms.featureMain.api.resources.home_title
-import com.coursework.lms.featureMain.ui.resources.ic_logout
 import com.coursework.lms.featureMain.ui.resources.ic_notifications
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -31,7 +30,6 @@ import com.coursework.lms.featureMain.ui.resources.Res.drawable as Drawables
 internal fun MainTopBar(
     unreadNotificationCount: Long,
     onNotificationsClick: () -> Unit,
-    onLogoutClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -78,13 +76,5 @@ internal fun MainTopBar(
                 onClick = onNotificationsClick,
             )
         }
-        IconButton(
-            modifier = Modifier.size(36.dp),
-            iconSize = 22.dp,
-            imageVector = vectorResource(Drawables.ic_logout),
-            contentDescription = "Log out icon",
-            tint = MaterialTheme.colorScheme.onBackground,
-            onClick = onLogoutClick,
-        )
     }
 }

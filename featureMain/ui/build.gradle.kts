@@ -15,6 +15,7 @@ kotlin {
             implementation(projects.featureReservations)
             implementation(projects.featureCirculation)
             implementation(projects.featureManage)
+            implementation(projects.featureProfile)
         }
     }
 }

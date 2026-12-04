@@ -12,6 +12,7 @@ kotlin {
 
             implementation(projects.core.utils)
             implementation(projects.domain.user)
+            implementation(projects.data.tokenStore.api)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

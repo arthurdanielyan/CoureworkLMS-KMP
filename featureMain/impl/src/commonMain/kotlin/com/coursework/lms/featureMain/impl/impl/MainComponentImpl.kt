@@ -7,7 +7,6 @@ import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.decompose.appChildStack
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.arkivanov.essenty.lifecycle.doOnResume
-import com.coursework.lms.domain.auth.usecase.LogoutUseCase
 import com.coursework.lms.domain.notifications.usecase.GetUnreadNotificationCountUseCase
 import com.coursework.lms.domain.user.model.UserType
 import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
@@ -24,6 +23,7 @@ import com.coursework.lms.featureMain.impl.mapper.BottomBarItemMapper
 import com.coursework.lms.featureMain.impl.mapper.BottomBarTypeMapper
 import com.coursework.lms.featureMain.impl.mapper.MainScreenConfigMapper
 import com.coursework.lms.featureManage.api.ManageComponent
+import com.coursework.lms.featureProfile.api.ProfileComponent
 import com.coursework.lms.featureReservations.api.ReservationsComponent
 import com.coursework.lms.featureSearchBooks.api.SearchBooksRootComponent
 import com.coursework.lms.root.api.RootScreenConfig
@@ -35,7 +35,6 @@ import kotlinx.coroutines.launch
 internal class MainComponentImpl(
     appComponentContext: AppComponentContext,
     private val getUserTypeUseCase: GetUserTypeUseCase,
-    private val logoutUseCase: LogoutUseCase,
     private val getUnreadNotificationCountUseCase: GetUnreadNotificationCountUseCase,
     searchBooksRootComponentFactory: SearchBooksRootComponent.Factory,
     favouritesComponentFactory: FavouritesComponent.Factory,
@@ -43,6 +42,7 @@ internal class MainComponentImpl(
     reservationsComponentFactory: ReservationsComponent.Factory,
     circulationComponentFactory: CirculationComponent.Factory,
     manageComponentFactory: ManageComponent.Factory,
+    profileComponentFactory: ProfileComponent.Factory,
     private val bottomBarTypeMapper: BottomBarTypeMapper,
     private val mainScreenConfigMapper: MainScreenConfigMapper,
     private val bottomBarItemMapper: BottomBarItemMapper,
@@ -101,6 +101,10 @@ internal class MainComponentImpl(
                 MainScreenConfig.ManageConfig -> manageComponentFactory(
                     appComponentContext = childContext,
                 )
+
+                MainScreenConfig.ProfileConfig -> profileComponentFactory(
+                    appComponentContext = childContext,
+                )
             }
         },
         onNavigate = { config, onComplete ->
@@ -153,10 +157,4 @@ internal class MainComponentImpl(
         stackNavigation.bringToFront(mainScreenConfigMapper.map(item))
     }
 
-    override fun onLogoutClick() {
-        componentScope.launch {
-            logoutUseCase()
-            appRouter.navigate(RootScreenConfig.LoginConfig())
-        }
-    }
 }
