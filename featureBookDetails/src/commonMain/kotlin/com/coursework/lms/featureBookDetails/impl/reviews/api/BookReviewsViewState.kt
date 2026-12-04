@@ -12,4 +12,6 @@ internal data class BookReviewsViewState(
     val ratingDistribution: RatingDistributionViewState = RatingDistributionViewState(),
     val reviewFilters: ComposeList<FilterViewState> = emptyComposeList(),
     val ratingDistributionLoadingState: DataLoadingState = DataLoadingState.Loading,
+    val isAdmin: Boolean = false,
+    val reviewToDelete: Long? = null,
 )

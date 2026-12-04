@@ -35,6 +35,12 @@ import com.coursework.lms.featureBookDetails.impl.common.viewState.BookReviewVie
 import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsComponent
 import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsUiCallbacks
 import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsViewState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import com.coursework.lms.core.ui.TextButton
+import lms.featurebookdetails.generated.resources.delete
+import lms.featurebookdetails.generated.resources.delete_review_question
+import lms.featurebookdetails.generated.resources.keep
 import lms.featurebookdetails.generated.resources.rating_reviews
 import org.jetbrains.compose.resources.stringResource
 import lms.featurebookdetails.generated.resources.Res.string as Strings
@@ -69,6 +75,25 @@ internal fun BookReviewsScreen(
                 callbacks = callbacks,
             )
         }
+    }
+
+    if (state.reviewToDelete != null) {
+        AlertDialog(
+            onDismissRequest = callbacks::onDismissDialog,
+            text = { Text(text = stringResource(Strings.delete_review_question)) },
+            confirmButton = {
+                TextButton(
+                    text = stringResource(Strings.delete),
+                    onClick = callbacks::onConfirmDeleteReview,
+                )
+            },
+            dismissButton = {
+                TextButton(
+                    text = stringResource(Strings.keep),
+                    onClick = callbacks::onDismissDialog,
+                )
+            },
+        )
     }
 }
 
@@ -109,7 +134,8 @@ private fun BookReviewsContent(
         }
         if (initialLoadingState == DataLoadingState.Success) {
             reviewList(
-                reviewsPager = reviewsPager
+                reviewsPager = reviewsPager,
+                onDeleteClick = if (state.isAdmin) callbacks::onDeleteReviewClick else null,
             )
             pagingAppendSlot(reviewsPager)
         } else {
@@ -128,6 +154,7 @@ private fun BookReviewsContent(
 
 private fun LazyListScope.reviewList(
     reviewsPager: Pager<*, BookReviewViewState>,
+    onDeleteClick: ((Long) -> Unit)?,
 ) {
     pagedItems(
         pager = reviewsPager,
@@ -138,6 +165,7 @@ private fun LazyListScope.reviewList(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             review = review,
+            onDeleteClick = onDeleteClick,
         )
     }
 }

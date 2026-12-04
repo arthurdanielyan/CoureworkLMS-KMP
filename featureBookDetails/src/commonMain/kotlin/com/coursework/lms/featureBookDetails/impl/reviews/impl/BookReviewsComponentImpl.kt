@@ -18,7 +18,12 @@ import com.coursework.lms.core.ui.resources.ic_star
 import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.domain.bookDetails.model.reviews.BookReview
+import com.coursework.lms.core.presentation.snackbar.SnackbarMessageSender
+import com.coursework.lms.core.presentation.viewState.toErrorMessage
+import com.coursework.lms.domain.bookDetails.usecase.DeleteReviewUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetReviewSummaryUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +45,9 @@ internal class BookReviewsComponentImpl(
     private val getReviewSummaryUseCase: GetReviewSummaryUseCase,
     private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
     private val reviewFilterStarsMapper: ReviewFilterStarsMapper,
+    private val deleteReviewUseCase: DeleteReviewUseCase,
+    private val getUserTypeUseCase: GetUserTypeUseCase,
+    private val snackbarMessageSender: SnackbarMessageSender,
 ) : BookReviewsComponent,
     BookReviewsUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -72,21 +80,52 @@ internal class BookReviewsComponentImpl(
         ).getOrThrow()
     }
 
+    private val isAdmin = MutableStateFlow(false)
+    private val reviewToDelete = MutableStateFlow<Long?>(null)
+
     override val uiState = combine(
         ratingDistribution,
         reviewFilters,
         ratingDistributionLoadingState,
-    ) { ratingDistribution, reviewFilters, dataLoadingState ->
+        isAdmin,
+        reviewToDelete,
+    ) { ratingDistribution, reviewFilters, dataLoadingState, isAdmin, reviewToDelete ->
         BookReviewsViewState(
             ratingDistribution = ratingDistribution,
             reviewFilters = reviewFilters.toComposeList(),
             ratingDistributionLoadingState = dataLoadingState,
+            isAdmin = isAdmin,
+            reviewToDelete = reviewToDelete,
         )
     }.stateInWhileSubscribed(componentScope, BookReviewsViewState())
 
     override val uiCallbacks = this
 
+    override fun onDeleteReviewClick(reviewId: Long) {
+        reviewToDelete.update { reviewId }
+    }
+
+    override fun onDismissDialog() {
+        reviewToDelete.update { null }
+    }
+
+    override fun onConfirmDeleteReview() {
+        val reviewId = reviewToDelete.value ?: return
+        reviewToDelete.update { null }
+        componentScope.launch {
+            deleteReviewUseCase(reviewId)
+                .onSuccess {
+                    reviewsPager.remove(reviewId)
+                    refreshEvent.tryEmit(Unit)
+                }
+                .onFailure { throwable ->
+                    snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
+                }
+        }
+    }
+
     init {
+        componentScope.launch { isAdmin.update { getUserTypeUseCase() == UserType.Admin } }
         getRatingDistribution()
         refreshEvent.tryEmit(Unit)
     }

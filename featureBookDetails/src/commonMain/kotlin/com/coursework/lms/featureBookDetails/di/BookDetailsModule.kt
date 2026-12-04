@@ -64,6 +64,9 @@ val bookDetailsModule = module {
                 getReviewSummaryUseCase = get(),
                 ratingDistributionViewStateMapper = get(),
                 reviewFilterStarsMapper = get(),
+                deleteReviewUseCase = get(),
+                getUserTypeUseCase = get(),
+                snackbarMessageSender = get(),
             )
         }
     }

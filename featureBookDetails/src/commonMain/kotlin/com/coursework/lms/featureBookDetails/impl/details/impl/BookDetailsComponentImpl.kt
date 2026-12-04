@@ -2,6 +2,7 @@
 
 package com.coursework.lms.featureBookDetails.impl.details.impl
 
+import com.arkivanov.essenty.lifecycle.doOnResume
 import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.presentation.snackbar.SnackbarMessageSender
 import com.coursework.lms.core.presentation.viewState.DataLoadingState
@@ -172,6 +173,17 @@ internal class BookDetailsComponentImpl(
     init {
         observeRefresh()
         onRefresh()
+        var isFirstResume = true
+        lifecycle.doOnResume {
+            if (isFirstResume) {
+                isFirstResume = false
+            } else {
+                componentScope.launch {
+                    loadReviews()
+                    reloadAfterCirculationChange()
+                }
+            }
+        }
     }
 
     private fun observeRefresh() {
