@@ -7,8 +7,8 @@
 
     <string name="subtitle_label">Subtitle</string>
 
-    <string name="authors_label">Book authors separated by commas *</string>
-    <string name="authors_placeholder">Authors</string>
+    <string name="authors_label">Authors *</string>
+    <string name="authors_placeholder">Type an author and press Enter</string>
 
     <string name="publisher_label">Publisher *</string>
     <string name="edition_label">Edition</string>

@@ -4,7 +4,10 @@ import com.coursework.lms.data.books.request.BookIdResponse
 import com.coursework.lms.data.books.request.BookRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import com.coursework.lms.data.common.response.NamedItemResponse
 import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.post
@@ -58,5 +61,12 @@ internal class ManageBooksApi(
 
     suspend fun removeFile(bookId: Long, kind: String) {
         httpClient.delete("/api/v1/books/$bookId/$kind")
+    }
+
+    suspend fun searchAuthors(query: String, limit: Int): List<NamedItemResponse> {
+        return httpClient.get("/api/v1/authors") {
+            parameter("q", query)
+            parameter("limit", limit)
+        }.body()
     }
 }

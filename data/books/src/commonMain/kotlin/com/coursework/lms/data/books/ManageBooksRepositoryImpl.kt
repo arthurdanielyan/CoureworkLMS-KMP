@@ -1,6 +1,8 @@
 package com.coursework.lms.data.books
 
+import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.runSuspendCatching
+import com.coursework.lms.data.common.mapper.NamedItemMapper
 import com.coursework.lms.data.books.mapper.BookRequestMapper
 import com.coursework.lms.data.books.mapper.ImageContentTypeMapper
 import com.coursework.lms.domain.books.model.BookDraft
@@ -11,6 +13,7 @@ internal class ManageBooksRepositoryImpl(
     private val manageBooksApi: ManageBooksApi,
     private val bookRequestMapper: BookRequestMapper,
     private val imageContentTypeMapper: ImageContentTypeMapper,
+    private val namedItemMapper: NamedItemMapper,
 ) : ManageBooksRepository {
 
     private companion object {
@@ -52,5 +55,11 @@ internal class ManageBooksRepositoryImpl(
 
     override suspend fun removePdf(bookId: Long): Result<Unit> {
         return runSuspendCatching { manageBooksApi.removeFile(bookId, PDF) }
+    }
+
+    override suspend fun searchAuthors(query: String, limit: Int): Result<List<String>> {
+        return runSuspendCatching {
+            namedItemMapper.mapList(manageBooksApi.searchAuthors(query, limit)).map { it.displayName }
+        }
     }
 }

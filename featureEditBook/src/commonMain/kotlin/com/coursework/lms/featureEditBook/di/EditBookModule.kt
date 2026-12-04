@@ -18,6 +18,7 @@ val editBookModule = module {
                 getLanguages = get(),
                 saveBookUseCase = get(),
                 getUserTypeUseCase = get(),
+                searchAuthorsUseCase = get(),
                 filterViewStateMapper = get(),
                 editBookViewStateMapper = get(),
                 bookDraftMapper = get(),

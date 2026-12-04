@@ -3,6 +3,7 @@ package com.coursework.lms.featureEditBook.impl.mapper
 import com.coursework.lms.core.utils.Mapper
 import com.coursework.lms.domain.books.model.BookDraft
 import com.coursework.lms.featureEditBook.api.EditBookDetailsViewState
+import com.coursework.lms.featureEditBook.impl.withAuthor
 
 internal class BookDraftMapper : Mapper<EditBookDetailsViewState, BookDraft> {
 
@@ -11,7 +12,7 @@ internal class BookDraftMapper : Mapper<EditBookDetailsViewState, BookDraft> {
             title = from.titleInput,
             subtitle = from.subtitleInput,
             description = from.descriptionInput,
-            authors = from.authorsInput.split(',').map { it.trim() }.filter { it.isNotEmpty() },
+            authors = from.authors.withAuthor(from.authorInput),
             publisher = from.publisherInput,
             publicationYear = from.publicationYearInput.toIntOrNull(),
             edition = from.editionInput,

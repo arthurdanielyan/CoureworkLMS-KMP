@@ -47,6 +47,7 @@ import com.coursework.lms.core.presentation.resources.publication_year
 import lms.featureeditbook.generated.resources.authors_label
 import lms.featureeditbook.generated.resources.authors_placeholder
 import lms.featureeditbook.generated.resources.description_label
+import com.coursework.lms.featureEditBook.ui.components.AuthorsInput
 import lms.featureeditbook.generated.resources.max_loan_days_label
 import lms.featureeditbook.generated.resources.edition_label
 import lms.featureeditbook.generated.resources.publish
@@ -160,14 +161,18 @@ private fun EditBookScreenContent(
             isError = state.details.descriptionInput.isBlank(),
             errorMessageEnabled = true,
         )
-        TextField(
-            value = state.details.authorsInput,
-            onValueChange = callbacks::onAuthorsType,
+        AuthorsInput(
             modifier = Modifier.fillMaxWidth(),
-            label = stringResource(Strings.authors_label),
-            placeholder = stringResource(Strings.authors_placeholder),
-            isError = state.details.authorsInput.isBlank(),
-            errorMessageEnabled = true,
+            title = stringResource(Strings.authors_label),
+            inputLabel = stringResource(Strings.authors_placeholder),
+            authors = state.details.authors,
+            input = state.details.authorInput,
+            suggestions = state.details.authorSuggestions,
+            isError = state.details.authors.isEmpty() && state.details.authorInput.isBlank(),
+            onInputChange = callbacks::onAuthorInputType,
+            onAddClick = callbacks::onAddAuthorClick,
+            onSuggestionClick = callbacks::onAuthorSuggestionClick,
+            onRemoveClick = callbacks::onRemoveAuthorClick,
         )
         TextField(
             value = state.details.publisherInput,

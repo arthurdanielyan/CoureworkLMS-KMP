@@ -24,7 +24,7 @@ internal class EditBookViewStateMapper
             titleInput = from.title,
             subtitleInput = from.subtitle.orEmpty(),
             descriptionInput = from.description,
-            authorsInput = from.authors.joinToString(),
+            authors = from.authors.toComposeList(),
             publisherInput = from.publisher.orEmpty(),
             publicationYearInput = from.publicationYear?.toString().orEmpty(),
             editionInput = from.edition.orEmpty(),

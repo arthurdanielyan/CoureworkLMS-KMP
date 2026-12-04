@@ -18,4 +18,6 @@ interface ManageBooksRepository {
     suspend fun uploadPdf(bookId: Long, file: UploadFile): Result<Unit>
 
     suspend fun removePdf(bookId: Long): Result<Unit>
+
+    suspend fun searchAuthors(query: String, limit: Int): Result<List<String>>
 }

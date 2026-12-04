@@ -19,7 +19,7 @@ class BookDraftMapperTest {
     private val form = EditBookDetailsViewState(
         titleInput = "Clean Code",
         descriptionInput = "Advice",
-        authorsInput = "Robert C. Martin, Kent Beck,",
+        authors = listOf("Robert C. Martin", "Kent Beck").toComposeList(),
         publisherInput = "Pearson",
         publicationYearInput = "2008",
         categories = listOf(chip(1, false), chip(2, true), chip(3, true)).toComposeList(),
@@ -27,8 +27,16 @@ class BookDraftMapperTest {
     )
 
     @Test
-    fun authorsAreSplitOnCommas() {
+    fun authorChipsAreSent() {
         assertEquals(listOf("Robert C. Martin", "Kent Beck"), mapper.map(form).authors)
+    }
+
+    @Test
+    fun uncommittedAuthorIsNotLost() {
+        assertEquals(
+            listOf("Robert C. Martin", "Kent Beck", "Martin Fowler"),
+            mapper.map(form.copy(authorInput = " Martin Fowler ")).authors,
+        )
     }
 
     @Test

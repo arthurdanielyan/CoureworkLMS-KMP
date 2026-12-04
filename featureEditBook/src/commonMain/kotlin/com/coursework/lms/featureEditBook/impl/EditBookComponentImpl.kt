@@ -19,7 +19,13 @@ import com.coursework.lms.domain.bookDetails.usecase.GetCategories
 import com.coursework.lms.domain.bookDetails.usecase.GetLanguages
 import com.coursework.lms.domain.books.model.FileChange
 import com.coursework.lms.domain.books.model.UploadFile
+import com.coursework.lms.core.presentation.viewState.emptyComposeList
 import com.coursework.lms.domain.books.usecase.SaveBookUseCase
+import com.coursework.lms.domain.books.usecase.SearchAuthorsUseCase
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.coursework.lms.domain.user.model.UserType
 import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.lms.featureEditBook.api.BookPdfViewState
@@ -57,6 +63,7 @@ internal class EditBookComponentImpl(
     private val getLanguages: GetLanguages,
     private val saveBookUseCase: SaveBookUseCase,
     private val getUserTypeUseCase: GetUserTypeUseCase,
+    private val searchAuthorsUseCase: SearchAuthorsUseCase,
     private val filterViewStateMapper: FilterViewStateMapper,
     private val editBookViewStateMapper: EditBookViewStateMapper,
     private val bookDraftMapper: BookDraftMapper,
@@ -70,6 +77,7 @@ internal class EditBookComponentImpl(
         const val PDF_FILE_EXTENSION = "pdf"
         const val DEFAULT_COPIES = "1"
         const val DEFAULT_LOAN_DAYS = "14"
+        const val AUTHOR_SEARCH_DEBOUNCE_MILLIS = 300L
     }
 
     private val details = MutableStateFlow(EditBookDetailsViewState())
@@ -103,6 +111,7 @@ internal class EditBookComponentImpl(
             topBarTitle.update { StringValue.StringResource(Strings.add_book) }
         }
         load()
+        observeAuthorInput()
     }
 
     private fun load() {
@@ -171,8 +180,53 @@ internal class EditBookComponentImpl(
         details.update { it.copy(descriptionInput = newValue) }
     }
 
-    override fun onAuthorsType(newValue: String) {
-        details.update { it.copy(authorsInput = newValue) }
+    override fun onAuthorInputType(newValue: String) {
+        if (newValue.endsWith(',')) {
+            addAuthor(newValue)
+            return
+        }
+        details.update { it.copy(authorInput = newValue) }
+    }
+
+    override fun onAddAuthorClick() {
+        addAuthor(details.value.authorInput)
+    }
+
+    override fun onAuthorSuggestionClick(name: String) {
+        addAuthor(name)
+    }
+
+    override fun onRemoveAuthorClick(name: String) {
+        details.update { form -> form.copy(authors = form.authors.filterNot { it == name }.toComposeList()) }
+    }
+
+    private fun addAuthor(input: String) {
+        details.update { form ->
+            form.copy(
+                authors = form.authors.withAuthor(input).toComposeList(),
+                authorInput = "",
+                authorSuggestions = emptyComposeList(),
+            )
+        }
+    }
+
+    private fun observeAuthorInput() {
+        componentScope.launch {
+            details.map { it.authorInput }
+                .distinctUntilChanged()
+                .collectLatest { query ->
+                    if (query.isBlank()) {
+                        details.update { it.copy(authorSuggestions = emptyComposeList()) }
+                        return@collectLatest
+                    }
+                    delay(AUTHOR_SEARCH_DEBOUNCE_MILLIS)
+                    searchAuthorsUseCase(query).onSuccess { found ->
+                        details.update { form ->
+                            form.copy(authorSuggestions = found.withoutAdded(form.authors).toComposeList())
+                        }
+                    }
+                }
+        }
     }
 
     override fun onPublisherType(newValue: String) {

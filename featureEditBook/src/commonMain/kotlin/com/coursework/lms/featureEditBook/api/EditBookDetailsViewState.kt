@@ -20,7 +20,9 @@ data class EditBookDetailsViewState(
     val titleInput: String = "",
     val subtitleInput: String = "",
     val descriptionInput: String = "",
-    val authorsInput: String = "",
+    val authors: ComposeList<String> = emptyComposeList(),
+    val authorInput: String = "",
+    val authorSuggestions: ComposeList<String> = emptyComposeList(),
     val publisherInput: String = "",
     val publicationYearInput: String = "",
     val editionInput: String = "",
@@ -41,7 +43,7 @@ data class EditBookDetailsViewState(
 
     val canPublish = titleInput.isNotBlank() &&
         descriptionInput.isNotBlank() &&
-        authorsInput.isNotBlank() &&
+        (authors.isNotEmpty() || authorInput.isNotBlank()) &&
         publisherInput.isNotBlank() &&
         isPublicationYearInputValid &&
         isTotalCopiesInputValid &&

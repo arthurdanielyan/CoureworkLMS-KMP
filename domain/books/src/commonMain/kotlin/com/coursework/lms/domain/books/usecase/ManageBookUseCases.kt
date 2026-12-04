@@ -35,6 +35,21 @@ class SaveBookUseCase(
     }
 }
 
+class SearchAuthorsUseCase(
+    private val repository: ManageBooksRepository,
+) {
+
+    private companion object {
+        const val Limit = 8
+    }
+
+    suspend operator fun invoke(query: String): Result<List<String>> {
+        val text = query.trim()
+        if (text.isEmpty()) return Result.success(emptyList())
+        return repository.searchAuthors(text, Limit)
+    }
+}
+
 class DeleteBookUseCase(
     private val repository: ManageBooksRepository,
 ) {

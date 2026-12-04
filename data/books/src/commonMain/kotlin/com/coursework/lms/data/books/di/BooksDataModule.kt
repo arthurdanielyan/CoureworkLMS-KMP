@@ -42,6 +42,7 @@ val booksDataModule = module {
             manageBooksApi = get(),
             bookRequestMapper = get(),
             imageContentTypeMapper = get(),
+            namedItemMapper = get(),
         )
     }
 

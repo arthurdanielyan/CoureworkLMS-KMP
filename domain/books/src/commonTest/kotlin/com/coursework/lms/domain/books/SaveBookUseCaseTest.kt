@@ -28,6 +28,7 @@ class SaveBookUseCaseTest {
         override suspend fun removeCover(bookId: Long) = record("removeCover $bookId")
         override suspend fun uploadPdf(bookId: Long, file: UploadFile) = record("pdf $bookId ${file.fileName}")
         override suspend fun removePdf(bookId: Long) = record("removePdf $bookId")
+        override suspend fun searchAuthors(query: String, limit: Int): Result<List<String>> = Result.success(emptyList())
     }
 
     private val draft = BookDraft(
