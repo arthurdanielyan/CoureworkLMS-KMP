@@ -36,7 +36,7 @@ internal class EditBookViewStateMapper
             }.toComposeList(),
             bookPdf = BookPdfViewState(
                 pdfUrl = from.pdfUrl,
-                displayName = from.pdfUrl?.substringAfterLast('/').orEmpty(),
+                displayName = if (from.pdfUrl != null) "${from.title}.pdf" else "",
             ),
             coverImage = CoverImageViewState(
                 url = from.coverImageUrl,
