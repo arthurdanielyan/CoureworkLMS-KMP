@@ -41,6 +41,7 @@ import com.coursework.lms.core.ui.TextButton
 import lms.featurebookdetails.generated.resources.delete
 import lms.featurebookdetails.generated.resources.delete_review_question
 import lms.featurebookdetails.generated.resources.keep
+import lms.featurebookdetails.generated.resources.no_reviews_for_filter
 import lms.featurebookdetails.generated.resources.rating_reviews
 import org.jetbrains.compose.resources.stringResource
 import lms.featurebookdetails.generated.resources.Res.string as Strings
@@ -132,7 +133,18 @@ private fun BookReviewsContent(
                 )
             }
         }
-        if (initialLoadingState == DataLoadingState.Success) {
+        if (initialLoadingState == DataLoadingState.Success && reviewsPager.viewStates.isEmpty()) {
+            item("reviews_empty") {
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    text = stringResource(Strings.no_reviews_for_filter),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+        } else if (initialLoadingState == DataLoadingState.Success) {
             reviewList(
                 reviewsPager = reviewsPager,
                 onDeleteClick = if (state.isAdmin) callbacks::onDeleteReviewClick else null,

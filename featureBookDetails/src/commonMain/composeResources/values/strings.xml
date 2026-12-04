@@ -16,6 +16,7 @@
     <string name="confirm">Confirm</string>
     <string name="ok">OK</string>
     <string name="no_reviews">No reviews yet</string>
+    <string name="no_reviews_for_filter">No reviews match this filter</string>
     <string name="rating_reviews">Rating and reviews</string>
     <string name="to_reviews">See all reviews</string>
     <string name="positive">Positive</string>
