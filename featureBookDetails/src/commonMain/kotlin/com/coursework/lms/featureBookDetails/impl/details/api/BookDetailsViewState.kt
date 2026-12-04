@@ -42,6 +42,7 @@ internal data class BookDetailsViewState(
     val isAvailable: Boolean,
     val maxLoanDays: Int,
     val rating: Float?,
+    val isAdmin: Boolean = false,
 )
 
 @Immutable
@@ -58,6 +59,10 @@ internal sealed interface BookDetailsDialogState {
 
     data class ConfirmCirculationAction(
         val action: CirculationAction,
+    ) : BookDetailsDialogState
+
+    data class ConfirmDeleteReview(
+        val reviewId: Long,
     ) : BookDetailsDialogState
 
     data class ReviewSheet(

@@ -17,6 +17,11 @@ import com.coursework.lms.core.utils.runSuspendCatching
 import com.coursework.lms.core.utils.stateInWhileSubscribed
 import com.coursework.lms.domain.bookDetails.model.BookDetails
 import com.coursework.lms.domain.bookDetails.usecase.DeleteMyReviewUseCase
+import com.coursework.lms.domain.bookDetails.usecase.DeleteReviewUseCase
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
+import com.coursework.lms.featureBookDetails.impl.details.api.CirculationViewState
+import com.coursework.lms.root.api.RootScreenConfig
 import com.coursework.lms.domain.bookDetails.usecase.GetBookDetailsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetReviewSummaryUseCase
@@ -83,6 +88,8 @@ internal class BookDetailsComponentImpl(
     private val joinWaitlistUseCase: JoinWaitlistUseCase,
     private val leaveWaitlistUseCase: LeaveWaitlistUseCase,
     private val circulationViewStateMapper: CirculationViewStateMapper,
+    private val deleteReviewUseCase: DeleteReviewUseCase,
+    private val getUserTypeUseCase: GetUserTypeUseCase,
     private val snackbarMessageSender: SnackbarMessageSender,
 ) : BookDetailsComponent,
     BookDetailsUiCallbacks,
@@ -118,6 +125,7 @@ internal class BookDetailsComponentImpl(
         bookDetailsState,
         isCirculationActionLoading,
     ) { circulation, bookDetails, isLoading ->
+        if (bookDetails?.isAdmin == true) return@combine CirculationViewState()
         circulationViewStateMapper.map(
             circulation,
             CirculationViewStateMapper.Params(isAvailable = bookDetails?.isAvailable == true),
@@ -194,10 +202,14 @@ internal class BookDetailsComponentImpl(
         }
     }
 
-    private fun showDetails(result: BookDetails) {
+    private suspend fun showDetails(result: BookDetails) {
         bookDetails = result
+        val isAdmin = getUserTypeUseCase() == UserType.Admin
         bookDetailsState.update { current ->
-            bookDetailsViewStateMapper.map(result).copy(rating = current?.rating ?: result.rating)
+            bookDetailsViewStateMapper.map(result).copy(
+                rating = current?.rating ?: result.rating,
+                isAdmin = isAdmin,
+            )
         }
     }
 
@@ -211,7 +223,7 @@ internal class BookDetailsComponentImpl(
         coroutineScope {
             val details = async { getBookDetailsUseCase(params.bookId) }
             val circulationRequest = async { loadCirculation() }
-            details.await().onSuccess(::showDetails)
+            details.await().onSuccess { showDetails(it) }
             circulationRequest.await()
         }
     }
@@ -385,6 +397,34 @@ internal class BookDetailsComponentImpl(
                 }
                 .onFailure { throwable ->
                     updateReviewSheet { it.copy(isSaving = false) }
+                    snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
+                }
+        }
+    }
+
+    override fun onEditBookClick() {
+        val book = bookDetails ?: return
+        appRouter.navigate(
+            RootScreenConfig.EditBookConfig(
+                bookId = book.id,
+                bookTitle = book.title,
+                isNewBook = false,
+            )
+        )
+    }
+
+    override fun onDeleteReviewClick(reviewId: Long) {
+        _dialogState.update { BookDetailsDialogState.ConfirmDeleteReview(reviewId) }
+    }
+
+    override fun onConfirmDeleteReview() {
+        val dialog = _dialogState.value as? BookDetailsDialogState.ConfirmDeleteReview ?: return
+        _dialogState.update { null }
+        if (reviewJob?.isActive == true) return
+        reviewJob = componentScope.launch {
+            deleteReviewUseCase(dialog.reviewId)
+                .onSuccess { reloadReviewsQuietly() }
+                .onFailure { throwable ->
                     snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
                 }
         }

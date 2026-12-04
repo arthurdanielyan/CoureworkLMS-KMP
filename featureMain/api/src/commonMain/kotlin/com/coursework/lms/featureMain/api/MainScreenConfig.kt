@@ -17,4 +17,10 @@ sealed interface MainScreenConfig : ScreenConfig {
 
     @Serializable
     data object MyAddedBooksConfig : MainScreenConfig
+
+    @Serializable
+    data object CirculationConfig : MainScreenConfig
+
+    @Serializable
+    data object ManageConfig : MainScreenConfig
 }

@@ -51,4 +51,26 @@ internal class ReservationsApi(
     suspend fun leaveWaitlist(bookId: Long) {
         httpClient.delete("/api/v1/books/$bookId/waitlist")
     }
+
+    suspend fun getAllReservations(
+        statuses: List<String>,
+        overdueOnly: Boolean,
+        page: Int,
+        size: Int,
+    ): PageResponse<ReservationResponse> {
+        return httpClient.get("/api/v1/reservations") {
+            statuses.forEach { parameter("status", it) }
+            if (overdueOnly) parameter("overdue", true)
+            parameter("page", page)
+            parameter("size", size)
+        }.body()
+    }
+
+    suspend fun handOver(reservationId: Long): ReservationResponse {
+        return httpClient.post("/api/v1/reservations/$reservationId/hand-over").body()
+    }
+
+    suspend fun markReturned(reservationId: Long): ReservationResponse {
+        return httpClient.post("/api/v1/reservations/$reservationId/return").body()
+    }
 }

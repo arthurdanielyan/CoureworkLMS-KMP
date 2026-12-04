@@ -19,6 +19,11 @@ import com.coursework.lms.featureMain.api.MainScreenConfig
 import com.coursework.lms.featureMain.api.MainUiCallbacks
 import com.coursework.lms.featureMain.api.MainViewState
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
+import com.coursework.lms.featureCirculation.api.CirculationComponent
+import com.coursework.lms.featureMain.impl.mapper.BottomBarItemMapper
+import com.coursework.lms.featureMain.impl.mapper.BottomBarTypeMapper
+import com.coursework.lms.featureMain.impl.mapper.MainScreenConfigMapper
+import com.coursework.lms.featureManage.api.ManageComponent
 import com.coursework.lms.featureReservations.api.ReservationsComponent
 import com.coursework.lms.featureSearchBooks.api.SearchBooksRootComponent
 import com.coursework.lms.root.api.RootScreenConfig
@@ -36,6 +41,11 @@ internal class MainComponentImpl(
     favouritesComponentFactory: FavouritesComponent.Factory,
     myAddedBooksComponentFactory: MyAddedBooksComponent.Factory,
     reservationsComponentFactory: ReservationsComponent.Factory,
+    circulationComponentFactory: CirculationComponent.Factory,
+    manageComponentFactory: ManageComponent.Factory,
+    private val bottomBarTypeMapper: BottomBarTypeMapper,
+    private val mainScreenConfigMapper: MainScreenConfigMapper,
+    private val bottomBarItemMapper: BottomBarItemMapper,
 ) : MainComponent,
     MainUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -83,6 +93,14 @@ internal class MainComponentImpl(
                 MainScreenConfig.MyAddedBooksConfig -> myAddedBooksComponentFactory(
                     appComponentContext = childContext,
                 )
+
+                MainScreenConfig.CirculationConfig -> circulationComponentFactory(
+                    appComponentContext = childContext,
+                )
+
+                MainScreenConfig.ManageConfig -> manageComponentFactory(
+                    appComponentContext = childContext,
+                )
             }
         },
         onNavigate = { config, onComplete ->
@@ -119,47 +137,20 @@ internal class MainComponentImpl(
         childStack.observeWithLifecycle { stack ->
             val activeConfig = stack.active.configuration
             backToSearchCallback.isEnabled = activeConfig != MainScreenConfig.SearchConfig
-            selectedItem.update { activeConfig.toItem() }
+            selectedItem.update { bottomBarItemMapper.map(activeConfig, bottomBarType.value) }
         }
     }
 
     private fun getUserType() {
         componentScope.launch {
-            when(getUserTypeUseCase()) {
-                UserType.Student -> {
-                    bottomBarType.update {
-                        BottomBarType.Student
-                    }
-                }
-                UserType.Teacher -> {
-                    bottomBarType.update {
-                        BottomBarType.Teacher
-                    }
-                }
-            }
-        }
-    }
-
-    private fun BottomBarItemViewState.toConfig(): MainScreenConfig {
-        return when (this) {
-            BottomBarItemViewState.Search -> MainScreenConfig.SearchConfig
-            BottomBarItemViewState.Favourites -> MainScreenConfig.FavouritesConfig
-            BottomBarItemViewState.Reservations -> MainScreenConfig.ReservationsConfig
-            BottomBarItemViewState.MyBooks -> MainScreenConfig.MyAddedBooksConfig
-        }
-    }
-
-    private fun MainScreenConfig.toItem(): BottomBarItemViewState {
-        return when (this) {
-            MainScreenConfig.SearchConfig -> BottomBarItemViewState.Search
-            MainScreenConfig.FavouritesConfig -> BottomBarItemViewState.Favourites
-            MainScreenConfig.ReservationsConfig -> BottomBarItemViewState.Reservations
-            MainScreenConfig.MyAddedBooksConfig -> BottomBarItemViewState.MyBooks
+            val type = bottomBarTypeMapper.map(getUserTypeUseCase())
+            bottomBarType.update { type }
+            selectedItem.update { bottomBarItemMapper.map(childStack.value.active.configuration, type) }
         }
     }
 
     override fun onBottomTabSelected(item: BottomBarItemViewState) {
-        stackNavigation.bringToFront(item.toConfig())
+        stackNavigation.bringToFront(mainScreenConfigMapper.map(item))
     }
 
     override fun onLogoutClick() {

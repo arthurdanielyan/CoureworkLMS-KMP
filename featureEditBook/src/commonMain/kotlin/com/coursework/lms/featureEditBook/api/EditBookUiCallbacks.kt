@@ -17,6 +17,7 @@ interface EditBookUiCallbacks {
     fun onCategorySelected(categoryFilter: FilterViewState)
     fun onLanguageSelected(languageFilter: FilterViewState)
     fun onTotalCopiesType(newValue: String)
+    fun onMaxLoanDaysType(newValue: String)
     fun onPickCoverImageClick()
     fun onPickPdfClick()
     fun onRemovePdf()

@@ -67,6 +67,7 @@ import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
 import com.coursework.lms.featureBookDetails.impl.details.api.CirculationViewState
 import lms.featurebookdetails.generated.resources.added_by
 import lms.featurebookdetails.generated.resources.cancel_reservation
+import lms.featurebookdetails.generated.resources.edit_book
 import lms.featurebookdetails.generated.resources.join_waitlist
 import lms.featurebookdetails.generated.resources.leave_waitlist
 import org.jetbrains.compose.resources.StringResource
@@ -183,6 +184,8 @@ private fun LazyListScope.bookDetailsContent(
             onCirculationActionClick = callbacks::onCirculationActionClick,
             isFavourite = bookDetails.isFavourite,
             onFavouriteClick = callbacks::onFavouriteClick,
+            showEditButton = bookDetails.isAdmin,
+            onEditClick = callbacks::onEditBookClick,
         )
     }
     if (state.circulation.text != null || state.circulation.secondaryAction != null) {
@@ -209,6 +212,7 @@ private fun LazyListScope.bookDetailsContent(
                 onDeleteClick = callbacks::onDeleteMyReviewClick,
             )
         },
+        onDeleteReviewClick = if (bookDetails.isAdmin) callbacks::onDeleteReviewClick else null,
     )
 }
 
@@ -220,6 +224,8 @@ private fun ActionButtons(
     onCirculationActionClick: (CirculationAction) -> Unit,
     isFavourite: Boolean,
     onFavouriteClick: () -> Unit,
+    showEditButton: Boolean,
+    onEditClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -239,6 +245,12 @@ private fun ActionButtons(
                 text = stringResource(action.title()),
                 onClick = { onCirculationActionClick(action) },
                 isLoading = circulation.isActionLoading,
+            )
+        }
+        if (showEditButton) {
+            PrimaryButton(
+                text = stringResource(Strings.edit_book),
+                onClick = onEditClick,
             )
         }
         Spacer(Modifier.weight(1f))

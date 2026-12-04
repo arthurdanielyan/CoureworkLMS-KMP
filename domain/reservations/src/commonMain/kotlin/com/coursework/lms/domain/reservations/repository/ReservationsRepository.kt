@@ -23,4 +23,15 @@ interface ReservationsRepository {
     suspend fun joinWaitlist(bookId: Long): Result<WaitlistEntry>
 
     suspend fun leaveWaitlist(bookId: Long): Result<Unit>
+
+    suspend fun getAllReservations(
+        statuses: List<ReservationStatus>,
+        overdueOnly: Boolean,
+        page: Int,
+        size: Int,
+    ): Result<PagingResult<Reservation>>
+
+    suspend fun handOver(reservationId: Long): Result<Reservation>
+
+    suspend fun markReturned(reservationId: Long): Result<Reservation>
 }

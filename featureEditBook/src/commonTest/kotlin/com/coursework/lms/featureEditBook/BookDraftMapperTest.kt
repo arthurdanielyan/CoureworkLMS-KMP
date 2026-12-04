@@ -45,6 +45,20 @@ class BookDraftMapperTest {
     }
 
     @Test
+    fun adminSendsCopiesAndLoanLength() {
+        val draft = mapper.map(form.copy(showCopiesInput = true, totalCopiesInput = "6", maxLoanDaysInput = "14"))
+        assertEquals(6, draft.totalCopies)
+        assertEquals(14, draft.maxLoanDays)
+    }
+
+    @Test
+    fun teacherNeverSendsCopiesOrLoanLength() {
+        val draft = mapper.map(form.copy(showCopiesInput = false, totalCopiesInput = "6", maxLoanDaysInput = "14"))
+        assertNull(draft.totalCopies)
+        assertNull(draft.maxLoanDays)
+    }
+
+    @Test
     fun noLanguageSelected() {
         assertNull(mapper.map(form.copy(languages = emptyList<FilterViewState>().toComposeList())).languageId)
     }

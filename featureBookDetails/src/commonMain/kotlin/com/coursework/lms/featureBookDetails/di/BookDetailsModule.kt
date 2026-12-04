@@ -47,6 +47,8 @@ val bookDetailsModule = module {
                 joinWaitlistUseCase = get(),
                 leaveWaitlistUseCase = get(),
                 circulationViewStateMapper = get(),
+                deleteReviewUseCase = get(),
+                getUserTypeUseCase = get(),
                 snackbarMessageSender = get(),
             )
         }

@@ -61,4 +61,24 @@ internal class ReservationsRepositoryImpl(
             reservationsApi.leaveWaitlist(bookId)
         }
     }
+
+    override suspend fun getAllReservations(
+        statuses: List<ReservationStatus>,
+        overdueOnly: Boolean,
+        page: Int,
+        size: Int,
+    ): Result<PagingResult<Reservation>> {
+        return runSuspendCatching {
+            reservationsApi.getAllReservations(statusQueryMapper.mapList(statuses), overdueOnly, page, size)
+                .toPagingResult(reservationMapper)
+        }
+    }
+
+    override suspend fun handOver(reservationId: Long): Result<Reservation> {
+        return runSuspendCatching { reservationMapper.map(reservationsApi.handOver(reservationId)) }
+    }
+
+    override suspend fun markReturned(reservationId: Long): Result<Reservation> {
+        return runSuspendCatching { reservationMapper.map(reservationsApi.markReturned(reservationId)) }
+    }
 }

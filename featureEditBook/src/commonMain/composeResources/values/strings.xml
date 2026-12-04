@@ -32,5 +32,6 @@
     <string name="publish">Publish</string>
     <string name="description_label">Description *</string>
     <string name="book_saved">Book saved</string>
+    <string name="max_loan_days_label">Max loan days</string>
     <string name="no_pdf_viewer">No PDF viewer found</string>
 </resources>

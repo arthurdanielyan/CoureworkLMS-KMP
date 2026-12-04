@@ -1,6 +1,7 @@
 package com.coursework.lms.domain.bookDetails.di
 
 import com.coursework.lms.domain.bookDetails.usecase.DeleteMyReviewUseCase
+import com.coursework.lms.domain.bookDetails.usecase.DeleteReviewUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetBookDetailsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetCategories
@@ -20,4 +21,5 @@ val bookDetailsDomainModule = module {
     factoryOf(::GetReviewSummaryUseCase)
     factoryOf(::SaveMyReviewUseCase)
     factoryOf(::DeleteMyReviewUseCase)
+    factoryOf(::DeleteReviewUseCase)
 }

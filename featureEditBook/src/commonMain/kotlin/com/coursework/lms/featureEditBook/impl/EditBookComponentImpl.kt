@@ -20,6 +20,8 @@ import com.coursework.lms.domain.bookDetails.usecase.GetLanguages
 import com.coursework.lms.domain.books.model.FileChange
 import com.coursework.lms.domain.books.model.UploadFile
 import com.coursework.lms.domain.books.usecase.SaveBookUseCase
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.lms.featureEditBook.api.BookPdfViewState
 import com.coursework.lms.featureEditBook.api.CoverImageViewState
 import com.coursework.lms.featureEditBook.api.EditBookComponent
@@ -54,6 +56,7 @@ internal class EditBookComponentImpl(
     private val getCategories: GetCategories,
     private val getLanguages: GetLanguages,
     private val saveBookUseCase: SaveBookUseCase,
+    private val getUserTypeUseCase: GetUserTypeUseCase,
     private val filterViewStateMapper: FilterViewStateMapper,
     private val editBookViewStateMapper: EditBookViewStateMapper,
     private val bookDraftMapper: BookDraftMapper,
@@ -65,6 +68,8 @@ internal class EditBookComponentImpl(
 
     private companion object {
         const val PDF_FILE_EXTENSION = "pdf"
+        const val DEFAULT_COPIES = "1"
+        const val DEFAULT_LOAN_DAYS = "14"
     }
 
     private val details = MutableStateFlow(EditBookDetailsViewState())
@@ -116,11 +121,15 @@ internal class EditBookComponentImpl(
                     val allCategories = filterViewStateMapper.mapList(categories) { FilterViewStateMapper.Params(isSelected = false) }
                     val allLanguages = filterViewStateMapper.mapList(languages) { FilterViewStateMapper.Params(isSelected = false) }
                     val book = bookRequest?.await()
+                    val isAdmin = getUserTypeUseCase() == UserType.Admin
                     if (book == null) {
                         details.update {
                             it.copy(
                                 categories = allCategories.toComposeList(),
                                 languages = allLanguages.toComposeList(),
+                                showCopiesInput = isAdmin,
+                                totalCopiesInput = if (isAdmin) DEFAULT_COPIES else "",
+                                maxLoanDaysInput = if (isAdmin) DEFAULT_LOAN_DAYS else "",
                             )
                         }
                     } else {
@@ -131,7 +140,7 @@ internal class EditBookComponentImpl(
                                     allCategories = allCategories,
                                     allLanguages = allLanguages,
                                     languageNames = languages.associate { language -> language.id to language.displayName },
-                                    showCopiesInput = false,
+                                    showCopiesInput = isAdmin,
                                 ),
                             )
                         }
@@ -200,6 +209,10 @@ internal class EditBookComponentImpl(
 
     override fun onTotalCopiesType(newValue: String) {
         details.update { it.copy(totalCopiesInput = newValue) }
+    }
+
+    override fun onMaxLoanDaysType(newValue: String) {
+        details.update { it.copy(maxLoanDaysInput = newValue) }
     }
 
     override fun onPickCoverImageClick() {

@@ -19,6 +19,10 @@ import com.coursework.lms.featureMain.api.MainComponent
 import com.coursework.lms.featureMain.ui.bottomBar.BottomBar
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.ui.MyAddedBooksScreen
+import com.coursework.lms.featureCirculation.api.CirculationComponent
+import com.coursework.lms.featureCirculation.ui.CirculationScreen
+import com.coursework.lms.featureManage.api.ManageComponent
+import com.coursework.lms.featureManage.ui.ManageScreen
 import com.coursework.lms.featureReservations.api.ReservationsComponent
 import com.coursework.lms.featureReservations.ui.ReservationsScreen
 import com.coursework.lms.featureSearchBooks.api.SearchBooksRootComponent
@@ -60,6 +64,14 @@ fun MainScreen(
 
                 is ReservationsComponent -> TabWithTopBar(topBar = topBar) {
                     ReservationsScreen(child)
+                }
+
+                is CirculationComponent -> TabWithTopBar(topBar = topBar) {
+                    CirculationScreen(child)
+                }
+
+                is ManageComponent -> TabWithTopBar(topBar = topBar) {
+                    ManageScreen(child)
                 }
 
                 is MyAddedBooksComponent -> TabWithTopBar(topBar = topBar) {

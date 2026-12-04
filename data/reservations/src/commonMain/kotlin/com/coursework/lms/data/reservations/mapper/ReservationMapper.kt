@@ -4,6 +4,7 @@ package com.coursework.lms.data.reservations.mapper
 
 import com.coursework.lms.core.utils.Mapper
 import com.coursework.lms.data.common.mapper.BookRefMapper
+import com.coursework.lms.data.common.mapper.NamedItemMapper
 import com.coursework.lms.data.reservations.response.ReservationResponse
 import com.coursework.lms.data.reservations.response.WaitlistEntryResponse
 import com.coursework.lms.domain.reservations.model.Reservation
@@ -21,12 +22,14 @@ internal class ReservationStatusQueryMapper : Mapper<ReservationStatus, String> 
 internal class ReservationMapper(
     private val bookRefMapper: BookRefMapper,
     private val statusQueryMapper: ReservationStatusQueryMapper,
+    private val namedItemMapper: NamedItemMapper,
 ) : Mapper<ReservationResponse, Reservation> {
 
     override fun map(from: ReservationResponse): Reservation {
         return Reservation(
             id = from.id,
             book = bookRefMapper.map(from.book),
+            user = from.user?.let(namedItemMapper::map),
             status = ReservationStatus.entries.first { statusQueryMapper.map(it) == from.status },
             reservedAt = Instant.parse(from.reservedAt),
             pickupDeadline = from.pickupDeadline?.let(Instant::parse),

@@ -13,6 +13,8 @@ kotlin {
             implementation(projects.featureFavorites)
             implementation(projects.featureMyAddedBooks)
             implementation(projects.featureReservations)
+            implementation(projects.featureCirculation)
+            implementation(projects.featureManage)
         }
     }
 }

@@ -100,7 +100,7 @@ internal class BooksListComponentImpl(
     private fun getUserType() {
         componentScope.launch {
             showAddBookButton.update {
-                getUserTypeUseCase() == UserType.Teacher
+                getUserTypeUseCase() != UserType.Student
             }
         }
     }

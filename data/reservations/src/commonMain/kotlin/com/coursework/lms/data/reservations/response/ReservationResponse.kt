@@ -1,6 +1,7 @@
 package com.coursework.lms.data.reservations.response
 
 import com.coursework.lms.data.common.response.BookRefResponse
+import com.coursework.lms.data.common.response.NamedItemResponse
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -8,6 +9,7 @@ import kotlinx.serialization.Serializable
 internal data class ReservationResponse(
     @SerialName("id") val id: Long,
     @SerialName("book") val book: BookRefResponse,
+    @SerialName("user") val user: NamedItemResponse? = null,
     @SerialName("status") val status: String,
     @SerialName("reserved_at") val reservedAt: String,
     @SerialName("pickup_deadline") val pickupDeadline: String? = null,

@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core.utils)
             implementation(projects.domain.common)
             implementation(projects.domain.books)
+            implementation(projects.domain.user)
             implementation(projects.root.api)
         }
     }

@@ -4,6 +4,8 @@ package com.coursework.lms.data.reservations
 
 import com.coursework.lms.data.common.response.BookRefResponse
 import com.coursework.lms.data.common.mapper.BookRefMapper
+import com.coursework.lms.data.common.mapper.NamedItemMapper
+import com.coursework.lms.data.common.response.NamedItemResponse
 import com.coursework.lms.data.reservations.mapper.ReservationMapper
 import com.coursework.lms.data.reservations.mapper.ReservationStatusQueryMapper
 import com.coursework.lms.data.reservations.mapper.WaitlistEntryMapper
@@ -23,7 +25,7 @@ class ReservationMapperTest {
     private val resolve: (String) -> String = { absoluteUrl(it, "http://h:8080") }
 
     private fun ReservationResponse.toReservation(resolveUrl: (String) -> String) =
-        ReservationMapper(BookRefMapper(resolveUrl), ReservationStatusQueryMapper()).map(this)
+        ReservationMapper(BookRefMapper(resolveUrl), ReservationStatusQueryMapper(), NamedItemMapper()).map(this)
 
     private fun WaitlistEntryResponse.toWaitlistEntry(resolveUrl: (String) -> String) =
         WaitlistEntryMapper(BookRefMapper(resolveUrl)).map(this)
@@ -59,6 +61,17 @@ class ReservationMapperTest {
     @Test
     fun borrowedHasNoPickupDeadline() {
         assertNull(reservation("borrowed", pickup = null).toReservation(resolve).pickupDeadline)
+    }
+
+    @Test
+    fun borrowerIsMapped() {
+        val mapped = reservation("reserved").copy(user = NamedItemResponse(11, "Second Student")).toReservation(resolve)
+        assertEquals("Second Student", mapped.user?.displayName)
+    }
+
+    @Test
+    fun ownReservationHasNoBorrower() {
+        assertNull(reservation("reserved").toReservation(resolve).user)
     }
 
     @Test

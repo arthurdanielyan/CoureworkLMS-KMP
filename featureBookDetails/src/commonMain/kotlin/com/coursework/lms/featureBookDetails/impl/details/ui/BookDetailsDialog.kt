@@ -30,6 +30,8 @@ import kotlinx.datetime.toLocalDateTime
 import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
 import lms.featurebookdetails.generated.resources.cancel_reservation_question
 import lms.featurebookdetails.generated.resources.confirm
+import lms.featurebookdetails.generated.resources.delete
+import lms.featurebookdetails.generated.resources.delete_review_question
 import lms.featurebookdetails.generated.resources.keep
 import lms.featurebookdetails.generated.resources.leave_waitlist_question
 import lms.featurebookdetails.generated.resources.ok
@@ -80,6 +82,25 @@ internal fun BookDetailsDialog(
                     TextButton(
                         text = stringResource(dialogState.action.title()),
                         onClick = callbacks::onConfirmCirculationAction,
+                    )
+                },
+                dismissButton = {
+                    TextButton(
+                        text = stringResource(Strings.keep),
+                        onClick = callbacks::onDismissDialog,
+                    )
+                },
+            )
+        }
+
+        is BookDetailsDialogState.ConfirmDeleteReview -> {
+            AlertDialog(
+                onDismissRequest = callbacks::onDismissDialog,
+                text = { Text(text = stringResource(Strings.delete_review_question)) },
+                confirmButton = {
+                    TextButton(
+                        text = stringResource(Strings.delete),
+                        onClick = callbacks::onConfirmDeleteReview,
                     )
                 },
                 dismissButton = {

@@ -63,4 +63,8 @@ internal class BookDetailsApi(
     suspend fun deleteMyReview(bookId: Long) {
         httpClient.delete("/api/v1/books/$bookId/reviews/mine")
     }
+
+    suspend fun deleteReview(reviewId: Long) {
+        httpClient.delete("/api/v1/reviews/$reviewId")
+    }
 }

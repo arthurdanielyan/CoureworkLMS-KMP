@@ -28,4 +28,6 @@ interface BookDetailsRepository {
     suspend fun saveMyReview(bookId: Long, stars: Int, text: String?): Result<BookReview>
 
     suspend fun deleteMyReview(bookId: Long): Result<Unit>
+
+    suspend fun deleteReview(reviewId: Long): Result<Unit>
 }

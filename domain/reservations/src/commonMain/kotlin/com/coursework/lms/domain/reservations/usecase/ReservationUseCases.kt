@@ -66,6 +66,38 @@ class LeaveWaitlistUseCase(
     }
 }
 
+class GetAllReservationsUseCase(
+    private val repository: ReservationsRepository,
+) {
+
+    suspend operator fun invoke(
+        statuses: List<ReservationStatus>,
+        overdueOnly: Boolean,
+        page: Int,
+        size: Int,
+    ): Result<PagingResult<Reservation>> {
+        return repository.getAllReservations(statuses, overdueOnly, page, size)
+    }
+}
+
+class HandOverReservationUseCase(
+    private val repository: ReservationsRepository,
+) {
+
+    suspend operator fun invoke(reservationId: Long): Result<Reservation> {
+        return repository.handOver(reservationId)
+    }
+}
+
+class MarkReservationReturnedUseCase(
+    private val repository: ReservationsRepository,
+) {
+
+    suspend operator fun invoke(reservationId: Long): Result<Reservation> {
+        return repository.markReturned(reservationId)
+    }
+}
+
 class GetBookCirculationUseCase(
     private val repository: ReservationsRepository,
 ) {

@@ -36,6 +36,7 @@ internal fun LazyListScope.ratingPart(
     showToAllReviewsButton: Boolean,
     onToAllReviewsClick: () -> Unit,
     beforeReviews: LazyListScope.() -> Unit,
+    onDeleteReviewClick: ((Long) -> Unit)? = null,
 ) {
     item("rating_distribution_block") {
         SpacerHeight(16.dp)
@@ -59,6 +60,7 @@ internal fun LazyListScope.ratingPart(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
             review = it,
+            onDeleteClick = onDeleteReviewClick,
         )
     }
     if (showToAllReviewsButton) {

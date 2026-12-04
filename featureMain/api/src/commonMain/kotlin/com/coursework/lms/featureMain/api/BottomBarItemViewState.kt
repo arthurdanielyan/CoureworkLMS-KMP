@@ -5,7 +5,12 @@ import com.coursework.lms.core.ui.resources.ic_favourites
 import com.coursework.lms.featureMain.api.resources.favourites
 import com.coursework.lms.featureMain.api.resources.ic_books
 import com.coursework.lms.featureMain.api.resources.ic_search
+import com.coursework.lms.featureMain.api.resources.books
+import com.coursework.lms.featureMain.api.resources.circulation
+import com.coursework.lms.featureMain.api.resources.ic_circulation
+import com.coursework.lms.featureMain.api.resources.ic_manage
 import com.coursework.lms.featureMain.api.resources.ic_reservations
+import com.coursework.lms.featureMain.api.resources.manage
 import com.coursework.lms.featureMain.api.resources.my_books
 import com.coursework.lms.featureMain.api.resources.reservations
 import com.coursework.lms.featureMain.api.resources.search
@@ -36,6 +41,15 @@ sealed interface BottomBarType {
             BottomBarItemViewState.MyBooks,
         )
     }
+
+    data object Admin : BottomBarType {
+        override val items = listOf(
+            BottomBarItemViewState.Search,
+            BottomBarItemViewState.Circulation,
+            BottomBarItemViewState.Manage,
+            BottomBarItemViewState.UniversityBooks,
+        )
+    }
 }
 
 enum class BottomBarItemViewState(
@@ -60,6 +74,21 @@ enum class BottomBarItemViewState(
 
     MyBooks(
         titleKey = Strings.my_books,
+        icon = Drawables.ic_books,
+    ),
+
+    Circulation(
+        titleKey = Strings.circulation,
+        icon = Drawables.ic_circulation,
+    ),
+
+    Manage(
+        titleKey = Strings.manage,
+        icon = Drawables.ic_manage,
+    ),
+
+    UniversityBooks(
+        titleKey = Strings.books,
         icon = Drawables.ic_books,
     ),
 }

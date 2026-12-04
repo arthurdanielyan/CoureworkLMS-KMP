@@ -20,4 +20,7 @@ internal interface BookDetailsUiCallbacks {
     fun onReviewStarsChange(stars: Int)
     fun onReviewTextChange(text: String)
     fun onSaveReviewClick()
+    fun onEditBookClick()
+    fun onDeleteReviewClick(reviewId: Long)
+    fun onConfirmDeleteReview()
 }

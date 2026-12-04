@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all">All</string>
+    <string name="reserved">Reserved</string>
+    <string name="borrowed">Borrowed</string>
+    <string name="overdue">Overdue</string>
+    <string name="returned">Returned</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="expired">Expired</string>
+    <string name="pick_up_by">Pick up by %1$s</string>
+    <string name="return_by">Return by %1$s</string>
+    <string name="overdue_was_due">Overdue, was due %1$s</string>
+    <string name="hand_over">Hand over</string>
+    <string name="mark_returned">Mark returned</string>
+    <string name="no_reservations">No reservations here</string>
+    <string name="handed_over">Handed over</string>
+    <string name="marked_returned">Marked as returned</string>
+</resources>

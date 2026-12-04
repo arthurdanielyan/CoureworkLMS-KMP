@@ -1,6 +1,9 @@
 package com.coursework.lms.domain.reservations.di
 
 import com.coursework.lms.domain.reservations.usecase.CancelReservationUseCase
+import com.coursework.lms.domain.reservations.usecase.GetAllReservationsUseCase
+import com.coursework.lms.domain.reservations.usecase.HandOverReservationUseCase
+import com.coursework.lms.domain.reservations.usecase.MarkReservationReturnedUseCase
 import com.coursework.lms.domain.reservations.usecase.GetBookCirculationUseCase
 import com.coursework.lms.domain.reservations.usecase.GetMyReservationsUseCase
 import com.coursework.lms.domain.reservations.usecase.GetMyWaitlistUseCase
@@ -18,4 +21,7 @@ val reservationsDomainModule = module {
     factoryOf(::JoinWaitlistUseCase)
     factoryOf(::LeaveWaitlistUseCase)
     factoryOf(::GetBookCirculationUseCase)
+    factoryOf(::GetAllReservationsUseCase)
+    factoryOf(::HandOverReservationUseCase)
+    factoryOf(::MarkReservationReturnedUseCase)
 }

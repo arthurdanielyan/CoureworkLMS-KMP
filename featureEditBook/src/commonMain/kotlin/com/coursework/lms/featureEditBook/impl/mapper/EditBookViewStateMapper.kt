@@ -43,6 +43,7 @@ internal class EditBookViewStateMapper
             ),
             showCopiesInput = params.showCopiesInput,
             totalCopiesInput = from.totalCopies.toString(),
+            maxLoanDaysInput = from.maxLoanDays.toString(),
         )
     }
 }

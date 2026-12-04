@@ -10,6 +10,8 @@ val myAddedBooksModule = module {
             MyAddedBooksComponentImpl(
                 appComponentContext = appComponentContext,
                 getMyBooks = get(),
+                getBooksUseCase = get(),
+                getUserTypeUseCase = get(),
                 deleteBookUseCase = get(),
                 bookViewStateMapper = get(),
                 snackbarMessageSender = get(),

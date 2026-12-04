@@ -47,6 +47,7 @@ import com.coursework.lms.core.presentation.resources.publication_year
 import lms.featureeditbook.generated.resources.authors_label
 import lms.featureeditbook.generated.resources.authors_placeholder
 import lms.featureeditbook.generated.resources.description_label
+import lms.featureeditbook.generated.resources.max_loan_days_label
 import lms.featureeditbook.generated.resources.edition_label
 import lms.featureeditbook.generated.resources.publish
 import lms.featureeditbook.generated.resources.publisher_label
@@ -200,6 +201,15 @@ private fun EditBookScreenContent(
                 label = stringResource(Strings.total_copies_label),
                 placeholder = stringResource(Strings.total_copies_placeholder),
                 isError = state.details.isTotalCopiesInputValid.not(),
+                errorMessageEnabled = true,
+            )
+            TextField(
+                value = state.details.maxLoanDaysInput,
+                onValueChange = callbacks::onMaxLoanDaysType,
+                keyboardType = KeyboardType.Number,
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(Strings.max_loan_days_label),
+                isError = state.details.isMaxLoanDaysInputValid.not(),
                 errorMessageEnabled = true,
             )
         }

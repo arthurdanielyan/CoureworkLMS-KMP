@@ -3,6 +3,7 @@
 package com.coursework.lms.domain.reservations.model
 
 import com.coursework.lms.domain.common.model.BookRef
+import com.coursework.lms.domain.common.model.NamedItem
 import kotlinx.datetime.LocalDate
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -17,6 +18,7 @@ enum class ReservationStatus {
 data class Reservation(
     val id: Long,
     val book: BookRef,
+    val user: NamedItem? = null,
     val status: ReservationStatus,
     val reservedAt: Instant,
     val pickupDeadline: Instant?,

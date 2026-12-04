@@ -11,7 +11,11 @@ import com.coursework.lms.core.presentation.viewState.toErrorMessage
 import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.domain.books.model.Book
 import com.coursework.lms.domain.books.usecase.DeleteBookUseCase
+import com.coursework.lms.domain.books.model.SearchFilters
+import com.coursework.lms.domain.books.usecase.GetBooksUseCase
 import com.coursework.lms.domain.books.usecase.GetMyBooksUseCase
+import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksUiCallbacks
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksViewState
@@ -26,6 +30,8 @@ import lms.featuremyaddedbooks.generated.resources.Res.string as Strings
 internal class MyAddedBooksComponentImpl(
     appComponentContext: AppComponentContext,
     private val getMyBooks: GetMyBooksUseCase,
+    private val getBooksUseCase: GetBooksUseCase,
+    private val getUserTypeUseCase: GetUserTypeUseCase,
     private val deleteBookUseCase: DeleteBookUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
     private val snackbarMessageSender: SnackbarMessageSender,
@@ -48,7 +54,18 @@ internal class MyAddedBooksComponentImpl(
         idOf = { it.id },
         viewStateMapper = { books, _ -> bookViewStateMapper.mapList(books) },
     ) { page, size ->
-        getMyBooks(GetMyBooksUseCase.Params(page = page, size = size)).getOrThrow()
+        if (getUserTypeUseCase() == UserType.Admin) {
+            getBooksUseCase(
+                GetBooksUseCase.Params(
+                    query = "",
+                    filters = SearchFilters(includeUniversityBooks = true),
+                    page = page,
+                    size = size,
+                )
+            ).getOrThrow()
+        } else {
+            getMyBooks(GetMyBooksUseCase.Params(page = page, size = size)).getOrThrow()
+        }
     }
 
     init {

@@ -13,5 +13,8 @@ kotlin {
             implementation(projects.core.utils)
             implementation(projects.domain.user)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }

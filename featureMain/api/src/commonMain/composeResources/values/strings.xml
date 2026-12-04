@@ -4,5 +4,8 @@
     <string name="favourites">Favourites</string>
     <string name="my_books">My books</string>
     <string name="reservations">Reservations</string>
+    <string name="circulation">Circulation</string>
+    <string name="manage">Manage</string>
+    <string name="books">Books</string>
     <string name="home_title">Polytech Library</string>
 </resources>

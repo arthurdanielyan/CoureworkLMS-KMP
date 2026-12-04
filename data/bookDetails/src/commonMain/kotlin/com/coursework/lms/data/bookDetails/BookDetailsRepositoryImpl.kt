@@ -79,4 +79,10 @@ internal class BookDetailsRepositoryImpl(
             bookDetailsApi.deleteMyReview(bookId)
         }
     }
+
+    override suspend fun deleteReview(reviewId: Long): Result<Unit> {
+        return runSuspendCatching {
+            bookDetailsApi.deleteReview(reviewId)
+        }
+    }
 }

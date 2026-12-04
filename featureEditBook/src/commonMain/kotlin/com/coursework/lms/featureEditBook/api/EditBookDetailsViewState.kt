@@ -30,9 +30,12 @@ data class EditBookDetailsViewState(
     val coverImage: CoverImageViewState = CoverImageViewState(),
     val showCopiesInput: Boolean = false,
     val totalCopiesInput: String = "",
+    val maxLoanDaysInput: String = "",
 ) {
 
     val isTotalCopiesInputValid = !showCopiesInput || (totalCopiesInput.isNotBlank() && totalCopiesInput.all { it.isDigit() })
+
+    val isMaxLoanDaysInputValid = !showCopiesInput || maxLoanDaysInput.all { it.isDigit() }
 
     val isPublicationYearInputValid = publicationYearInput.all { it.isDigit() }
 
@@ -41,7 +44,8 @@ data class EditBookDetailsViewState(
         authorsInput.isNotBlank() &&
         publisherInput.isNotBlank() &&
         isPublicationYearInputValid &&
-        isTotalCopiesInputValid
+        isTotalCopiesInputValid &&
+        isMaxLoanDaysInputValid
 }
 
 @Immutable
