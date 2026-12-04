@@ -55,6 +55,7 @@ data class UserItemViewState(
     val name: String,
     val email: String,
     val role: UserType,
+    val isSelf: Boolean,
 )
 
 @Immutable

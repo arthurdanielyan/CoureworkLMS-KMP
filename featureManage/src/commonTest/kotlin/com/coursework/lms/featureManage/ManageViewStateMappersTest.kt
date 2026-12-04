@@ -26,10 +26,16 @@ class ManageViewStateMappersTest {
 
     @Test
     fun userKeepsRoleForTheSelector() {
-        val state = UserItemViewStateMapper().map(user)
+        val state = UserItemViewStateMapper().map(user, UserItemViewStateMapper.Params(currentUserId = 18))
         assertEquals(UserType.Teacher, state.role)
         assertEquals("Anna Petrosyan", state.name)
         assertEquals("anna@polytechnic.am", state.email)
+        assertEquals(false, state.isSelf)
+    }
+
+    @Test
+    fun ownAccountIsMarked() {
+        assertEquals(true, UserItemViewStateMapper().map(user, UserItemViewStateMapper.Params(currentUserId = 2)).isSelf)
     }
 
     @Test

@@ -25,6 +25,7 @@ import com.coursework.lms.domain.bookDetails.usecase.GetCategories
 import com.coursework.lms.domain.bookDetails.usecase.GetLanguages
 import com.coursework.lms.domain.common.model.NamedItem
 import com.coursework.lms.domain.user.model.UserType
+import com.coursework.lms.domain.user.usecase.GetAccountUseCase
 import com.coursework.lms.featureManage.api.ManageComponent
 import com.coursework.lms.featureManage.api.ManageDialog
 import com.coursework.lms.featureManage.api.ManageSection
@@ -62,6 +63,7 @@ internal class ManageComponentImpl(
     private val deleteCatalogItemUseCase: DeleteCatalogItemUseCase,
     private val userItemViewStateMapper: UserItemViewStateMapper,
     private val teacherEmailItemViewStateMapper: TeacherEmailItemViewStateMapper,
+    private val getAccountUseCase: GetAccountUseCase,
     private val snackbarMessageSender: SnackbarMessageSender,
 ) : ManageComponent,
     ManageUiCallbacks,
@@ -81,10 +83,17 @@ internal class ManageComponentImpl(
         size = PageSize,
         scope = componentScope,
         idOf = { it.id },
-        viewStateMapper = { items, _ -> userItemViewStateMapper.mapList(items) },
+        viewStateMapper = { items, _ ->
+            userItemViewStateMapper.mapList(items) { UserItemViewStateMapper.Params(currentUserId = currentUserId) }
+        },
     ) { page, size ->
+        if (currentUserId == null) {
+            currentUserId = getAccountUseCase().getOrNull()?.id
+        }
         getUsersUseCase(query = _uiState.value.userQuery, page = page, size = size).getOrThrow()
     }
+
+    private var currentUserId: Long? = null
 
     override val teacherEmailsPager = Pager<TeacherEmail, TeacherEmailItemViewState>(
         size = PageSize,

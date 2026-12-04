@@ -25,6 +25,7 @@ val manageModule = module {
                 deleteCatalogItemUseCase = get(),
                 userItemViewStateMapper = get(),
                 teacherEmailItemViewStateMapper = get(),
+                getAccountUseCase = get(),
                 snackbarMessageSender = get(),
             )
         }

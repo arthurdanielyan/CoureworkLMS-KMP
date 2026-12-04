@@ -25,4 +25,5 @@
     <string name="remove_email_question">Remove %1$s? A teacher registered with it becomes a student.</string>
     <string name="delete_item_question">Delete “%1$s”? Only items no book uses can be deleted.</string>
     <string name="nothing_here">Nothing here yet</string>
+    <string name="this_is_you">%1$s · That\'s you</string>
 </resources>

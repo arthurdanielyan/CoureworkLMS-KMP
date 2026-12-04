@@ -68,6 +68,7 @@ import lms.featuremanage.generated.resources.search_users
 import lms.featuremanage.generated.resources.student
 import lms.featuremanage.generated.resources.teacher
 import lms.featuremanage.generated.resources.teacher_emails
+import lms.featuremanage.generated.resources.this_is_you
 import lms.featuremanage.generated.resources.users
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -155,6 +156,14 @@ private fun UserItem(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SpacerHeight(8.dp)
+        if (user.isSelf) {
+            Text(
+                text = stringResource(Strings.this_is_you, stringResource(user.role.title())),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            return@Column
+        }
         val roles = UserType.entries.map { role ->
             FilterViewState(
                 id = role.ordinal,
