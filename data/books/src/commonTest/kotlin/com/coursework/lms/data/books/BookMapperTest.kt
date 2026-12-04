@@ -1,6 +1,6 @@
 package com.coursework.lms.data.books
 
-import com.coursework.lms.data.books.mapper.toBook
+import com.coursework.lms.data.books.mapper.BookMapper
 import com.coursework.lms.data.books.response.BookSummaryResponse
 import com.coursework.lms.network.absoluteUrl
 import kotlin.test.Test
@@ -23,6 +23,8 @@ class BookMapperTest {
     )
 
     private val resolve: (String) -> String = { absoluteUrl(it, "http://h:8080") }
+
+    private fun BookSummaryResponse.toBook(resolveUrl: (String) -> String) = BookMapper(resolveUrl).map(this)
 
     @Test
     fun bookWithoutReviewsHasNoRating() {

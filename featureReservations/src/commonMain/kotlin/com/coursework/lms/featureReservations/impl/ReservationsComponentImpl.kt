@@ -18,7 +18,9 @@ import com.coursework.lms.featureReservations.api.ReservationsTab
 import com.coursework.lms.featureReservations.api.ReservationsUiCallbacks
 import com.coursework.lms.featureReservations.api.ReservationsViewState
 import com.coursework.lms.featureReservations.api.WaitlistItemViewState
-import com.coursework.lms.featureReservations.impl.mapper.toViewState
+import com.coursework.lms.core.utils.mapList
+import com.coursework.lms.featureReservations.impl.mapper.ReservationViewStateMapper
+import com.coursework.lms.featureReservations.impl.mapper.WaitlistItemViewStateMapper
 import com.coursework.lms.root.api.RootScreenConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +34,8 @@ internal class ReservationsComponentImpl(
     private val cancelReservationUseCase: CancelReservationUseCase,
     private val leaveWaitlistUseCase: LeaveWaitlistUseCase,
     private val snackbarMessageSender: SnackbarMessageSender,
+    private val reservationViewStateMapper: ReservationViewStateMapper,
+    private val waitlistItemViewStateMapper: WaitlistItemViewStateMapper,
 ) : ReservationsComponent,
     ReservationsUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -49,7 +53,7 @@ internal class ReservationsComponentImpl(
         size = PageSize,
         scope = componentScope,
         idOf = { it.id },
-        viewStateMapper = { items, _ -> items.map { it.toViewState() } },
+        viewStateMapper = { items, _ -> reservationViewStateMapper.mapList(items) },
     ) { page, size ->
         getMyReservationsUseCase(page = page, size = size).getOrThrow()
     }
@@ -58,7 +62,7 @@ internal class ReservationsComponentImpl(
         size = PageSize,
         scope = componentScope,
         idOf = { it.book.id },
-        viewStateMapper = { items, _ -> items.map { it.toViewState() } },
+        viewStateMapper = { items, _ -> waitlistItemViewStateMapper.mapList(items) },
     ) { page, size ->
         getMyWaitlistUseCase(page = page, size = size).getOrThrow()
     }

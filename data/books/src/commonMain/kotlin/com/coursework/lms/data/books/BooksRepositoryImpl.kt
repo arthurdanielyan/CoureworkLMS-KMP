@@ -3,8 +3,8 @@ package com.coursework.lms.data.books
 import com.coursework.lms.core.paging.PagingResult
 import com.coursework.lms.core.utils.runSuspendCatching
 import com.coursework.lms.data.books.downloader.Downloader
-import com.coursework.lms.data.books.mapper.toBook
-import com.coursework.lms.data.books.request.booksQueryParameters
+import com.coursework.lms.data.books.mapper.BookMapper
+import com.coursework.lms.data.books.mapper.BooksQueryMapper
 import com.coursework.lms.data.common.response.toPagingResult
 import com.coursework.lms.domain.bookDetails.model.BookDetails
 import com.coursework.lms.domain.books.model.Book
@@ -14,6 +14,8 @@ import com.coursework.lms.domain.books.repository.BooksRepository
 internal class BooksRepositoryImpl(
     private val booksApi: BooksApi,
     private val downloader: Downloader,
+    private val bookMapper: BookMapper,
+    private val booksQueryMapper: BooksQueryMapper,
 ) : BooksRepository {
 
     override suspend fun getBooks(
@@ -23,20 +25,20 @@ internal class BooksRepositoryImpl(
         size: Int,
     ): Result<PagingResult<Book>> {
         return runSuspendCatching {
-            booksApi.getBooks(booksQueryParameters(query, filters, page, size))
-                .toPagingResult { it.toBook() }
+            val parameters = booksQueryMapper.map(filters, BooksQueryMapper.Params(query = query, page = page, size = size))
+            booksApi.getBooks(parameters).toPagingResult(bookMapper)
         }
     }
 
     override suspend fun getMyBooks(page: Int, size: Int): Result<PagingResult<Book>> {
         return runSuspendCatching {
-            booksApi.getMyBooks(page, size).toPagingResult { it.toBook() }
+            booksApi.getMyBooks(page, size).toPagingResult(bookMapper)
         }
     }
 
     override suspend fun getFavourites(page: Int, size: Int): Result<PagingResult<Book>> {
         return runSuspendCatching {
-            booksApi.getFavourites(page, size).toPagingResult { it.toBook() }
+            booksApi.getFavourites(page, size).toPagingResult(bookMapper)
         }
     }
 

@@ -41,7 +41,7 @@ import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsUiCallb
 import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsViewState
 import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
 import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.BookDetailsViewStateMapper
-import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.circulationViewState
+import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.CirculationViewStateMapper
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -82,6 +82,7 @@ internal class BookDetailsComponentImpl(
     private val cancelReservationUseCase: CancelReservationUseCase,
     private val joinWaitlistUseCase: JoinWaitlistUseCase,
     private val leaveWaitlistUseCase: LeaveWaitlistUseCase,
+    private val circulationViewStateMapper: CirculationViewStateMapper,
     private val snackbarMessageSender: SnackbarMessageSender,
 ) : BookDetailsComponent,
     BookDetailsUiCallbacks,
@@ -117,8 +118,10 @@ internal class BookDetailsComponentImpl(
         bookDetailsState,
         isCirculationActionLoading,
     ) { circulation, bookDetails, isLoading ->
-        circulationViewState(circulation, isAvailable = bookDetails?.isAvailable == true)
-            .copy(isActionLoading = isLoading)
+        circulationViewStateMapper.map(
+            circulation,
+            CirculationViewStateMapper.Params(isAvailable = bookDetails?.isAvailable == true),
+        ).copy(isActionLoading = isLoading)
     }
 
     private val refreshEvent = MutableSharedFlow<Unit>(

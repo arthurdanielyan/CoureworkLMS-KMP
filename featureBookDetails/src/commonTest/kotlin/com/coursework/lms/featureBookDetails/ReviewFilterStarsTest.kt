@@ -1,10 +1,14 @@
 package com.coursework.lms.featureBookDetails
 
-import com.coursework.lms.featureBookDetails.impl.reviews.impl.reviewFilterStars
+import com.coursework.lms.featureBookDetails.impl.reviews.impl.ReviewFilterStarsMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ReviewFilterStarsTest {
+
+    private val mapper = ReviewFilterStarsMapper()
+
+    private fun reviewFilterStars(filterId: Int) = mapper.map(filterId)
 
     @Test
     fun allSendsNoStars() {

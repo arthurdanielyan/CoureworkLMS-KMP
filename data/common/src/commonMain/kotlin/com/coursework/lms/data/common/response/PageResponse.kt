@@ -1,6 +1,8 @@
 package com.coursework.lms.data.common.response
 
 import com.coursework.lms.core.paging.PagingResult
+import com.coursework.lms.core.utils.Mapper
+import com.coursework.lms.core.utils.mapList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -18,9 +20,9 @@ data class PageMetadata(
     @SerialName("total_pages") val totalPages: Int,
 )
 
-fun <T, R> PageResponse<T>.toPagingResult(map: (T) -> R): PagingResult<R> {
+fun <T, R> PageResponse<T>.toPagingResult(mapper: Mapper<T, R>): PagingResult<R> {
     return PagingResult(
-        data = content.map(map),
+        data = mapper.mapList(content),
         isEndReached = page.number + 1 >= page.totalPages,
     )
 }

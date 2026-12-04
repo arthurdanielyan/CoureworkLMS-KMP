@@ -1,6 +1,7 @@
 package com.coursework.lms.data.bookDetails
 
-import com.coursework.lms.data.bookDetails.mapper.toBookDetails
+import com.coursework.lms.data.bookDetails.mapper.BookDetailsMapper
+import com.coursework.lms.data.common.mapper.NamedItemMapper
 import com.coursework.lms.data.bookDetails.response.BookDetailsResponse
 import com.coursework.lms.data.common.response.NamedItemResponse
 import com.coursework.lms.network.absoluteUrl
@@ -33,6 +34,9 @@ class BookDetailsMapperTest {
     )
 
     private val resolve: (String) -> String = { absoluteUrl(it, "http://h:8080") }
+
+    private fun BookDetailsResponse.toBookDetails(resolveUrl: (String) -> String) =
+        BookDetailsMapper(NamedItemMapper(), resolveUrl).map(this)
 
     @Test
     fun universityBookHasNoOwner() {

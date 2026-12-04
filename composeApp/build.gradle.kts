@@ -52,6 +52,7 @@ kotlin {
             implementation(projects.data.user)
             implementation(projects.data.books)
             implementation(projects.data.bookDetails)
+            implementation(projects.data.common)
             implementation(projects.data.reservations)
             implementation(projects.domain.reservations)
             implementation(projects.featureReservations)

@@ -39,6 +39,7 @@ internal class BookReviewsComponentImpl(
     private val bookReviewViewStateMapper: BookReviewViewStateMapper,
     private val getReviewSummaryUseCase: GetReviewSummaryUseCase,
     private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
+    private val reviewFilterStarsMapper: ReviewFilterStarsMapper,
 ) : BookReviewsComponent,
     BookReviewsUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -64,7 +65,7 @@ internal class BookReviewsComponentImpl(
         getBookReviewsUseCase(
             GetBookReviewsUseCase.Params(
                 bookId = params.bookId,
-                stars = reviewFilterStars(reviewFilters.value.first { it.isSelected }.id),
+                stars = reviewFilterStarsMapper.map(reviewFilters.value.first { it.isSelected }.id),
                 page = page,
                 size = size,
             )

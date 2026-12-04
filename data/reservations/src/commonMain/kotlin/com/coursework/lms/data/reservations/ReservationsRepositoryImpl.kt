@@ -1,11 +1,12 @@
 package com.coursework.lms.data.reservations
 
 import com.coursework.lms.core.paging.PagingResult
+import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.core.utils.runSuspendCatching
 import com.coursework.lms.data.common.response.toPagingResult
-import com.coursework.lms.data.reservations.mapper.toQueryValue
-import com.coursework.lms.data.reservations.mapper.toReservation
-import com.coursework.lms.data.reservations.mapper.toWaitlistEntry
+import com.coursework.lms.data.reservations.mapper.ReservationMapper
+import com.coursework.lms.data.reservations.mapper.ReservationStatusQueryMapper
+import com.coursework.lms.data.reservations.mapper.WaitlistEntryMapper
 import com.coursework.lms.data.reservations.response.ReserveRequest
 import com.coursework.lms.domain.reservations.model.Reservation
 import com.coursework.lms.domain.reservations.model.ReservationStatus
@@ -15,6 +16,9 @@ import kotlinx.datetime.LocalDate
 
 internal class ReservationsRepositoryImpl(
     private val reservationsApi: ReservationsApi,
+    private val reservationMapper: ReservationMapper,
+    private val waitlistEntryMapper: WaitlistEntryMapper,
+    private val statusQueryMapper: ReservationStatusQueryMapper,
 ) : ReservationsRepository {
 
     override suspend fun getMyReservations(
@@ -23,32 +27,32 @@ internal class ReservationsRepositoryImpl(
         size: Int,
     ): Result<PagingResult<Reservation>> {
         return runSuspendCatching {
-            reservationsApi.getMyReservations(statuses.map { it.toQueryValue() }, page, size)
-                .toPagingResult { it.toReservation() }
+            reservationsApi.getMyReservations(statusQueryMapper.mapList(statuses), page, size)
+                .toPagingResult(reservationMapper)
         }
     }
 
     override suspend fun reserveBook(bookId: Long, returnDeadline: LocalDate): Result<Reservation> {
         return runSuspendCatching {
-            reservationsApi.reserveBook(bookId, ReserveRequest(returnDeadline.toString())).toReservation()
+            reservationMapper.map(reservationsApi.reserveBook(bookId, ReserveRequest(returnDeadline.toString())))
         }
     }
 
     override suspend fun cancelReservation(reservationId: Long): Result<Reservation> {
         return runSuspendCatching {
-            reservationsApi.cancelReservation(reservationId).toReservation()
+            reservationMapper.map(reservationsApi.cancelReservation(reservationId))
         }
     }
 
     override suspend fun getMyWaitlist(page: Int, size: Int): Result<PagingResult<WaitlistEntry>> {
         return runSuspendCatching {
-            reservationsApi.getMyWaitlist(page, size).toPagingResult { it.toWaitlistEntry() }
+            reservationsApi.getMyWaitlist(page, size).toPagingResult(waitlistEntryMapper)
         }
     }
 
     override suspend fun joinWaitlist(bookId: Long): Result<WaitlistEntry> {
         return runSuspendCatching {
-            reservationsApi.joinWaitlist(bookId).toWaitlistEntry()
+            waitlistEntryMapper.map(reservationsApi.joinWaitlist(bookId))
         }
     }
 

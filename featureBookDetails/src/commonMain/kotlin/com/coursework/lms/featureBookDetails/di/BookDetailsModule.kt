@@ -6,6 +6,8 @@ import com.coursework.lms.featureBookDetails.impl.common.mapper.RatingDistributi
 import com.coursework.lms.featureBookDetails.impl.details.api.BookDetailsComponent
 import com.coursework.lms.featureBookDetails.impl.details.impl.BookDetailsComponentImpl
 import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.BookDetailsViewStateMapper
+import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.CirculationViewStateMapper
+import com.coursework.lms.featureBookDetails.impl.reviews.impl.ReviewFilterStarsMapper
 import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsComponent
 import com.coursework.lms.featureBookDetails.impl.reviews.impl.BookReviewsComponentImpl
 import com.coursework.lms.featureBookDetails.impl.root.BookDetailsRootComponentImpl
@@ -44,6 +46,7 @@ val bookDetailsModule = module {
                 cancelReservationUseCase = get(),
                 joinWaitlistUseCase = get(),
                 leaveWaitlistUseCase = get(),
+                circulationViewStateMapper = get(),
                 snackbarMessageSender = get(),
             )
         }
@@ -58,6 +61,7 @@ val bookDetailsModule = module {
                 bookReviewViewStateMapper = get(),
                 getReviewSummaryUseCase = get(),
                 ratingDistributionViewStateMapper = get(),
+                reviewFilterStarsMapper = get(),
             )
         }
     }
@@ -65,4 +69,6 @@ val bookDetailsModule = module {
     factoryOf(::BookDetailsViewStateMapper)
     factoryOf(::BookReviewViewStateMapper)
     factoryOf(::RatingDistributionViewStateMapper)
+    factoryOf(::CirculationViewStateMapper)
+    factoryOf(::ReviewFilterStarsMapper)
 }

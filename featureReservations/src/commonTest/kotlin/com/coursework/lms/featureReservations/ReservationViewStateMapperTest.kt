@@ -9,7 +9,8 @@ import com.coursework.lms.domain.common.model.BookRef
 import com.coursework.lms.domain.reservations.model.Reservation
 import com.coursework.lms.domain.reservations.model.ReservationStatus
 import com.coursework.lms.domain.reservations.model.WaitlistEntry
-import com.coursework.lms.featureReservations.impl.mapper.toViewState
+import com.coursework.lms.featureReservations.impl.mapper.ReservationViewStateMapper
+import com.coursework.lms.featureReservations.impl.mapper.WaitlistItemViewStateMapper
 import kotlinx.datetime.LocalDate
 import lms.featurereservations.generated.resources.offer_until
 import lms.featurereservations.generated.resources.overdue_was_due
@@ -31,6 +32,11 @@ class ReservationViewStateMapperTest {
     private val book = BookRef(id = 200, title = "Book", coverImageUrl = null)
     private val pickup = Instant.parse("2026-12-06T14:50:21Z")
     private val returnBy = LocalDate(2026, 12, 10)
+    private val reservationMapper = ReservationViewStateMapper()
+    private val waitlistMapper = WaitlistItemViewStateMapper()
+
+    private fun Reservation.toViewState() = reservationMapper.map(this)
+    private fun WaitlistEntry.toViewState() = waitlistMapper.map(this)
 
     private fun reservation(status: ReservationStatus, overdue: Boolean = false) = Reservation(
         id = 14,

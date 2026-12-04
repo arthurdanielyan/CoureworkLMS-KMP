@@ -14,7 +14,7 @@ internal class NotificationsRepositoryImpl(
 
     override suspend fun getNotifications(page: Int, size: Int): Result<PagingResult<Notification>> {
         return runSuspendCatching {
-            notificationsApi.getNotifications(page, size).toPagingResult(notificationMapper::map)
+            notificationsApi.getNotifications(page, size).toPagingResult(notificationMapper)
         }
     }
 

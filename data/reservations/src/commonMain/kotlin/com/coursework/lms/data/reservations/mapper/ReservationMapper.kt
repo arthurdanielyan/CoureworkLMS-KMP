@@ -2,46 +2,52 @@
 
 package com.coursework.lms.data.reservations.mapper
 
-import com.coursework.lms.data.common.response.toBookRef
+import com.coursework.lms.core.utils.Mapper
+import com.coursework.lms.data.common.mapper.BookRefMapper
 import com.coursework.lms.data.reservations.response.ReservationResponse
 import com.coursework.lms.data.reservations.response.WaitlistEntryResponse
 import com.coursework.lms.domain.reservations.model.Reservation
 import com.coursework.lms.domain.reservations.model.ReservationStatus
 import com.coursework.lms.domain.reservations.model.WaitlistEntry
-import com.coursework.lms.network.absoluteUrl
 import kotlinx.datetime.LocalDate
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-internal fun ReservationResponse.toReservation(
-    resolveUrl: (String) -> String = { absoluteUrl(it) },
-): Reservation {
-    return Reservation(
-        id = id,
-        book = book.toBookRef(resolveUrl),
-        status = status.toReservationStatus(),
-        reservedAt = Instant.parse(reservedAt),
-        pickupDeadline = pickupDeadline?.let(Instant::parse),
-        borrowedAt = borrowedAt?.let(Instant::parse),
-        returnDeadline = LocalDate.parse(returnDeadline),
-        finishedAt = finishedAt?.let(Instant::parse),
-        isOverdue = overdue,
-    )
+internal class ReservationStatusQueryMapper : Mapper<ReservationStatus, String> {
+
+    override fun map(from: ReservationStatus): String = from.name.lowercase()
 }
 
-internal fun WaitlistEntryResponse.toWaitlistEntry(
-    resolveUrl: (String) -> String = { absoluteUrl(it) },
-): WaitlistEntry {
-    return WaitlistEntry(
-        book = book.toBookRef(resolveUrl),
-        position = position,
-        offerExpiresAt = offerExpiresAt?.let(Instant::parse),
-        addedAt = Instant.parse(addedAt),
-    )
+internal class ReservationMapper(
+    private val bookRefMapper: BookRefMapper,
+    private val statusQueryMapper: ReservationStatusQueryMapper,
+) : Mapper<ReservationResponse, Reservation> {
+
+    override fun map(from: ReservationResponse): Reservation {
+        return Reservation(
+            id = from.id,
+            book = bookRefMapper.map(from.book),
+            status = ReservationStatus.entries.first { statusQueryMapper.map(it) == from.status },
+            reservedAt = Instant.parse(from.reservedAt),
+            pickupDeadline = from.pickupDeadline?.let(Instant::parse),
+            borrowedAt = from.borrowedAt?.let(Instant::parse),
+            returnDeadline = LocalDate.parse(from.returnDeadline),
+            finishedAt = from.finishedAt?.let(Instant::parse),
+            isOverdue = from.overdue,
+        )
+    }
 }
 
-internal fun ReservationStatus.toQueryValue(): String = name.lowercase()
+internal class WaitlistEntryMapper(
+    private val bookRefMapper: BookRefMapper,
+) : Mapper<WaitlistEntryResponse, WaitlistEntry> {
 
-private fun String.toReservationStatus(): ReservationStatus {
-    return ReservationStatus.entries.first { it.toQueryValue() == this }
+    override fun map(from: WaitlistEntryResponse): WaitlistEntry {
+        return WaitlistEntry(
+            book = bookRefMapper.map(from.book),
+            position = from.position,
+            offerExpiresAt = from.offerExpiresAt?.let(Instant::parse),
+            addedAt = Instant.parse(from.addedAt),
+        )
+    }
 }

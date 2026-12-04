@@ -7,7 +7,7 @@ import com.coursework.lms.core.presentation.viewState.formatDate
 import com.coursework.lms.core.presentation.viewState.formatDateTime
 import com.coursework.lms.domain.reservations.model.BookCirculation
 import com.coursework.lms.featureBookDetails.impl.details.api.CirculationAction
-import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.circulationViewState
+import com.coursework.lms.featureBookDetails.impl.details.impl.mapper.CirculationViewStateMapper
 import kotlinx.datetime.LocalDate
 import lms.featurebookdetails.generated.resources.borrowed_return_by
 import lms.featurebookdetails.generated.resources.offer_until
@@ -26,6 +26,10 @@ class CirculationViewStateTest {
 
     private val at = Instant.parse("2026-12-06T14:50:21Z")
     private val date = LocalDate(2026, 12, 10)
+    private val mapper = CirculationViewStateMapper()
+
+    private fun circulationViewState(circulation: BookCirculation, isAvailable: Boolean) =
+        mapper.map(circulation, CirculationViewStateMapper.Params(isAvailable = isAvailable))
 
     @Test
     fun availableBookCanBeReserved() {

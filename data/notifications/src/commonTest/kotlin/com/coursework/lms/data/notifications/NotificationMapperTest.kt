@@ -2,6 +2,7 @@
 
 package com.coursework.lms.data.notifications
 
+import com.coursework.lms.data.common.mapper.BookRefMapper
 import com.coursework.lms.data.common.response.BookRefResponse
 import com.coursework.lms.data.notifications.mapper.NotificationMapper
 import com.coursework.lms.data.notifications.response.NotificationResponse
@@ -14,7 +15,7 @@ import kotlin.time.Instant
 
 class NotificationMapperTest {
 
-    private val mapper = NotificationMapper(resolveUrl = { it })
+    private val mapper = NotificationMapper(BookRefMapper(resolveUrl = { it }))
 
     private fun response(type: String, book: BookRefResponse? = null) = NotificationResponse(
         id = 1,

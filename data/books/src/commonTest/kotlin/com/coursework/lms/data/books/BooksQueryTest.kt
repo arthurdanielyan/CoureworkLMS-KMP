@@ -1,12 +1,17 @@
 package com.coursework.lms.data.books
 
-import com.coursework.lms.data.books.request.booksQueryParameters
+import com.coursework.lms.data.books.mapper.BooksQueryMapper
 import com.coursework.lms.domain.books.model.SearchFilters
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BooksQueryTest {
+
+    private val mapper = BooksQueryMapper()
+
+    private fun booksQueryParameters(query: String, filters: SearchFilters, page: Int, size: Int) =
+        mapper.map(filters, BooksQueryMapper.Params(query = query, page = page, size = size))
 
     @Test
     fun emptyFiltersSendOnlyPaging() {

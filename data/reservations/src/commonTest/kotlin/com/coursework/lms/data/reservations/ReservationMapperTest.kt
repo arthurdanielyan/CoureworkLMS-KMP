@@ -3,8 +3,10 @@
 package com.coursework.lms.data.reservations
 
 import com.coursework.lms.data.common.response.BookRefResponse
-import com.coursework.lms.data.reservations.mapper.toReservation
-import com.coursework.lms.data.reservations.mapper.toWaitlistEntry
+import com.coursework.lms.data.common.mapper.BookRefMapper
+import com.coursework.lms.data.reservations.mapper.ReservationMapper
+import com.coursework.lms.data.reservations.mapper.ReservationStatusQueryMapper
+import com.coursework.lms.data.reservations.mapper.WaitlistEntryMapper
 import com.coursework.lms.data.reservations.response.ReservationResponse
 import com.coursework.lms.data.reservations.response.WaitlistEntryResponse
 import com.coursework.lms.domain.reservations.model.ReservationStatus
@@ -19,6 +21,12 @@ import kotlin.time.Instant
 class ReservationMapperTest {
 
     private val resolve: (String) -> String = { absoluteUrl(it, "http://h:8080") }
+
+    private fun ReservationResponse.toReservation(resolveUrl: (String) -> String) =
+        ReservationMapper(BookRefMapper(resolveUrl), ReservationStatusQueryMapper()).map(this)
+
+    private fun WaitlistEntryResponse.toWaitlistEntry(resolveUrl: (String) -> String) =
+        WaitlistEntryMapper(BookRefMapper(resolveUrl)).map(this)
     private val book = BookRefResponse(id = 200, title = "Book", coverImageUrl = "/api/v1/files/5")
 
     private fun reservation(status: String, pickup: String? = "2026-12-06T14:50:21.813490Z") = ReservationResponse(
