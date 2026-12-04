@@ -167,16 +167,8 @@ internal class SearchFiltersComponentImpl(
         topCategories.update { it.toggle(categoryFilter) }
     }
 
-    override fun onShowAllCategoriesClick() {
-        // TODO: Not yet implemented
-    }
-
     override fun onSelectLanguage(languageFilter: FilterViewState) {
         topLanguages.update { it.toggle(languageFilter) }
-    }
-
-    override fun onShowAllLanguagesClick() {
-        // TODO: Not yet implemented
     }
 
     override fun onSelectAvailability(availabilityFilter: FilterViewState) {
@@ -185,10 +177,6 @@ internal class SearchFiltersComponentImpl(
 
     override fun onSelectOwner(ownerFilter: FilterViewState) {
         topOwners.update { it.toggle(ownerFilter) }
-    }
-
-    override fun onShowAllOwnersClick() {
-        // TODO: Not yet implemented
     }
 
     private fun List<FilterViewState>.toggle(selected: FilterViewState): List<FilterViewState> {

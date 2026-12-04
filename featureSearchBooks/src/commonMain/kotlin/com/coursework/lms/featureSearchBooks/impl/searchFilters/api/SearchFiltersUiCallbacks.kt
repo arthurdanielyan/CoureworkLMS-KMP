@@ -10,10 +10,7 @@ internal interface SearchFiltersUiCallbacks {
     fun onAuthorType(value: String)
     fun onPublicationYearType(value: String)
     fun onSelectCategory(categoryFilter: FilterViewState)
-    fun onShowAllCategoriesClick()
     fun onSelectLanguage(languageFilter: FilterViewState)
-    fun onShowAllLanguagesClick()
     fun onSelectAvailability(availabilityFilter: FilterViewState)
     fun onSelectOwner(ownerFilter: FilterViewState)
-    fun onShowAllOwnersClick()
 }

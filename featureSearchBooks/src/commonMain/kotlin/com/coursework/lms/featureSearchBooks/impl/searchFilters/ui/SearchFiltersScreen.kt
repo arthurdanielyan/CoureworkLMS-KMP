@@ -104,15 +104,12 @@ private fun SearchFiltersContent(
             title = stringResource(CoreStrings.categories),
             filters = state.topCategories,
             onFilterSelect = callbacks::onSelectCategory,
-            onShowAllClick = callbacks::onShowAllCategoriesClick,
-            showShowAllButton = true,
         )
         SpacerHeight(32.dp)
         FilterSection(
             title = stringResource(CoreStrings.language),
             filters = state.topLanguages,
             onFilterSelect = callbacks::onSelectLanguage,
-            onShowAllClick = callbacks::onShowAllLanguagesClick,
         )
         SpacerHeight(32.dp)
         FilterSection(
@@ -125,8 +122,6 @@ private fun SearchFiltersContent(
             title = stringResource(Strings.added_by),
             filters = state.topOwners,
             onFilterSelect = callbacks::onSelectOwner,
-            onShowAllClick = callbacks::onShowAllOwnersClick,
-            showShowAllButton = true,
         )
     }
 }

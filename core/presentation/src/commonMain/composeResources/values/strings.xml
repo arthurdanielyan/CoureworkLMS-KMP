@@ -9,7 +9,7 @@
     <string name="categories">Categories</string>
     <string name="publication_year">Publication year</string>
     <string name="language">Language</string>
-    <string name="show_all">Show all</string>
+    <string name="more_filters">+%1$d more</string>
     <string name="cancel">Cancel</string>
     <string name="retry">Retry</string>
     <string name="by_authors">by %1$s</string>
