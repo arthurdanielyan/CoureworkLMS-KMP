@@ -6,7 +6,7 @@
     <string name="name">Name</string>
     <string name="email">Email</string>
     <string name="role">Role</string>
-    <string name="change_name">Change name</string>
+    <string name="change_name">Change username</string>
     <string name="change_password">Change password</string>
     <string name="log_out">Log out</string>
     <string name="full_name">Full name</string>
