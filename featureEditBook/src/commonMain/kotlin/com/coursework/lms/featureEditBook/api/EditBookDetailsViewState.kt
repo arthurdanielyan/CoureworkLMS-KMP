@@ -45,6 +45,7 @@ data class EditBookDetailsViewState(
         descriptionInput.isNotBlank() &&
         (authors.isNotEmpty() || authorInput.isNotBlank()) &&
         publisherInput.isNotBlank() &&
+        languages.any { it.isSelected } &&
         isPublicationYearInputValid &&
         isTotalCopiesInputValid &&
         isMaxLoanDaysInputValid

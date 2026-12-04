@@ -50,6 +50,7 @@ import lms.featureeditbook.generated.resources.description_label
 import com.coursework.lms.featureEditBook.ui.components.AuthorsInput
 import lms.featureeditbook.generated.resources.max_loan_days_label
 import lms.featureeditbook.generated.resources.edition_label
+import lms.featureeditbook.generated.resources.language_label
 import lms.featureeditbook.generated.resources.publish
 import lms.featureeditbook.generated.resources.publisher_label
 import lms.featureeditbook.generated.resources.required_fields_annotation
@@ -228,7 +229,7 @@ private fun EditBookScreenContent(
         FilterSection(
             modifier = Modifier
                 .padding(vertical = 8.dp),
-            title = stringResource(CoreStrings.language),
+            title = stringResource(Strings.language_label),
             filters = state.details.languages,
             onFilterSelect = callbacks::onLanguageSelected,
         )
