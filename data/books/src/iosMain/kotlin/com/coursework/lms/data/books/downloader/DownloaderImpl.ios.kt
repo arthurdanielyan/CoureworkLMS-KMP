@@ -1,8 +1,10 @@
 package com.coursework.lms.data.books.downloader
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSBundle
 import platform.Foundation.NSDocumentDirectory
+import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
@@ -16,91 +18,72 @@ import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 actual class DownloaderImpl : Downloader {
 
     @OptIn(ExperimentalForeignApi::class)
-    actual override fun downloadFile(url: String, mimeType: String, title: String): Long {
-        val nsUrl = NSURL.URLWithString(url)
-        if (nsUrl == null) {
-            println("Invalid URL: $url")
-            return -1
+    actual override suspend fun downloadFile(url: String, mimeType: String, title: String) {
+        val nsUrl = NSURL.URLWithString(url) ?: error("Invalid URL: $url")
+
+        suspendCancellableCoroutine { continuation ->
+            val downloadTask = NSURLSession.sharedSession.downloadTaskWithURL(nsUrl) { location, _, error ->
+                runCatching { saveDownload(location, error, mimeType, title) }
+                    .onSuccess { continuation.resume(Unit) }
+                    .onFailure { continuation.resumeWithException(it) }
+            }
+            continuation.invokeOnCancellation { downloadTask.cancel() }
+            downloadTask.resume()
         }
-
-        val session = NSURLSession.sharedSession
-
-        val downloadTask = session.downloadTaskWithURL(nsUrl) { location, _, error ->
-            when {
-                error != null -> {
-                    println("Download failed: ${error.localizedDescription}")
-                    return@downloadTaskWithURL
-                }
-                location == null -> {
-                    println("Download location is null")
-                    return@downloadTaskWithURL
-                }
-            }
-
-            val fileManager = NSFileManager.defaultManager
-            val documentsDir = fileManager.URLsForDirectory(
-                directory = NSDocumentDirectory,
-                inDomains = NSUserDomainMask
-            ).firstOrNull() as? NSURL
-
-            if (documentsDir == null) {
-                println("Documents directory not found")
-                return@downloadTaskWithURL
-            }
-
-            val ext = mimeType.substringAfterLast('/', "")
-            val sanitizedTitle = sanitizeFileName(title)
-            val fileName = if (ext.isNotEmpty()) "$sanitizedTitle.$ext" else sanitizedTitle
-            val destination = documentsDir.URLByAppendingPathComponent(fileName)
-
-            try {
-                if (fileManager.fileExistsAtPath(destination?.path!!)) {
-                    fileManager.removeItemAtURL(destination, null)
-                }
-                fileManager.moveItemAtURL(location, destination, null)
-                println("File saved at: ${destination.path}")
-            } catch (e: Throwable) {
-                println("Failed to move file: ${e.message}")
-                return@downloadTaskWithURL
-            }
-
-            // Schedule notification on the main thread
-            dispatch_async(dispatch_get_main_queue()) {
-                val titleText = getLocalizedString("download_complete_title")
-                val bodyText = getLocalizedString("download_complete_body", destination.lastPathComponent.orEmpty())
-
-                val content = UNMutableNotificationContent().apply {
-                    setTitle(titleText)
-                    setBody(bodyText)
-                    setSound(UNNotificationSound.defaultSound)
-                }
-
-                val request = UNNotificationRequest.requestWithIdentifier(
-                    "downloadComplete-${destination.lastPathComponent}",
-                    content,
-                    null
-                )
-
-                UNUserNotificationCenter.currentNotificationCenter().addNotificationRequest(request) { notifError ->
-                    if (notifError != null) {
-                        println("Notification error: ${notifError.localizedDescription}")
-                    } else {
-                        println("Notification scheduled")
-                    }
-                }
-            }
-        }
-
-        downloadTask.resume()
-        return downloadTask.taskIdentifier.toLong()
     }
 
-    private fun sanitizeFileName(name: String): String {
-        return name.replace(Regex("[:/]"), "-")
+    @OptIn(ExperimentalForeignApi::class)
+    private fun saveDownload(location: NSURL?, error: NSError?, mimeType: String, title: String) {
+        if (error != null) error("Download failed: ${error.localizedDescription}")
+        if (location == null) error("Download location is null")
+
+        val fileManager = NSFileManager.defaultManager
+        val documentsDir = fileManager.URLsForDirectory(
+            directory = NSDocumentDirectory,
+            inDomains = NSUserDomainMask
+        ).firstOrNull() as? NSURL ?: error("Documents directory not found")
+
+        val ext = mimeType.substringAfterLast('/', "")
+        val fileName = downloadFileName(title, ext.ifEmpty { "pdf" })
+        val destination = documentsDir.URLByAppendingPathComponent(fileName)
+            ?: error("Couldn't build a path for $fileName")
+
+        if (fileManager.fileExistsAtPath(destination.path!!)) {
+            fileManager.removeItemAtURL(destination, null)
+        }
+        if (!fileManager.moveItemAtURL(location, destination, null)) {
+            error("Couldn't save $fileName")
+        }
+
+        // Schedule notification on the main thread
+        dispatch_async(dispatch_get_main_queue()) {
+            val titleText = getLocalizedString("download_complete_title")
+            val bodyText = getLocalizedString("download_complete_body", destination.lastPathComponent.orEmpty())
+
+            val content = UNMutableNotificationContent().apply {
+                setTitle(titleText)
+                setBody(bodyText)
+                setSound(UNNotificationSound.defaultSound)
+            }
+
+            val request = UNNotificationRequest.requestWithIdentifier(
+                "downloadComplete-${destination.lastPathComponent}",
+                content,
+                null
+            )
+
+            UNUserNotificationCenter.currentNotificationCenter().addNotificationRequest(request) { notifError ->
+                if (notifError != null) {
+                    println("Notification error: ${notifError.localizedDescription}")
+                }
+            }
+        }
     }
 
     private fun getLocalizedString(key: String, arg: Any? = null): String {

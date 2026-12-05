@@ -64,6 +64,8 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
+import lms.featurebookdetails.generated.resources.pdf_downloaded
+import lms.featurebookdetails.generated.resources.pdf_downloading
 import lms.featurebookdetails.generated.resources.reserved_message
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -103,6 +105,7 @@ internal class BookDetailsComponentImpl(
     private var bookDetails: BookDetails? = null
     private var myReviewText: String? = null
     private var favouriteJob: Job? = null
+    private var downloadJob: Job? = null
     private var reviewJob: Job? = null
     private var circulationJob: Job? = null
 
@@ -282,8 +285,21 @@ internal class BookDetailsComponentImpl(
     }
 
     override fun onDownloadPdfClick() {
-        bookDetails?.let {
-            downloadPdfUseCase(it)
+        val book = bookDetails ?: return
+        if (downloadJob?.isActive == true) return
+        downloadJob = componentScope.launch {
+            snackbarMessageSender.sendSnackbarMessage(
+                StringValue.StringResource(Strings.pdf_downloading, listOf(book.title))
+            )
+            downloadPdfUseCase(book)
+                .onSuccess {
+                    snackbarMessageSender.sendSnackbarMessage(
+                        StringValue.StringResource(Strings.pdf_downloaded, listOf(book.title))
+                    )
+                }
+                .onFailure { throwable ->
+                    snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
+                }
         }
     }
 

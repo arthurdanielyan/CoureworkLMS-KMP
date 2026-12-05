@@ -52,8 +52,8 @@ internal class BooksRepositoryImpl(
         }
     }
 
-    override fun downloadPdf(book: BookDetails): Result<Unit> {
-        return runCatching {
+    override suspend fun downloadPdf(book: BookDetails): Result<Unit> {
+        return runSuspendCatching {
             val pdfUrl = book.pdfUrl ?: throw IllegalArgumentException("Book has no pdf url")
             downloader.downloadFile(
                 url = pdfUrl,

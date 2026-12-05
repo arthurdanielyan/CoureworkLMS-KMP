@@ -7,7 +7,7 @@ class DownloadPdfUseCase(
     val repository: BooksRepository
 ) {
 
-    operator fun invoke(book: BookDetails) {
-        repository.downloadPdf(book)
+    suspend operator fun invoke(book: BookDetails): Result<Unit> {
+        return repository.downloadPdf(book)
     }
 }

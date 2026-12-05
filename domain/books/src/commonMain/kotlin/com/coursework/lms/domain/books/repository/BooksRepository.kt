@@ -20,5 +20,5 @@ interface BooksRepository {
 
     suspend fun setFavourite(bookId: Long, isFavourite: Boolean): Result<Unit>
 
-    fun downloadPdf(book: BookDetails): Result<Unit>
+    suspend fun downloadPdf(book: BookDetails): Result<Unit>
 }

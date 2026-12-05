@@ -7,7 +7,8 @@ import org.koin.dsl.module
 internal actual val downloaderModule = module {
     factory<Downloader> {
         DownloaderImpl(
-            context = get()
+            context = get(),
+            httpClient = get(),
         )
     }
 }
