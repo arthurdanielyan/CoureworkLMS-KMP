@@ -44,5 +44,5 @@
     <string name="leave_waitlist_question">Leave the waitlist? You lose your place in line.</string>
     <string name="keep">Keep</string>
     <string name="edit_book">Edit</string>
-    <string name="delete_review_question">Delete this review? It can\'t be restored.</string>
+    <string name="delete_review_question">Delete this review? It can't be restored.</string>
 </resources>
