@@ -21,9 +21,10 @@
     <string name="new_item_name">New name</string>
     <string name="not_registered">Not registered yet</string>
     <string name="change_role_question">Make %1$s a %2$s?</string>
-    <string name="delete_user_question">Delete %1$s\'s account? Their reviews stay without an author and their books become University books.</string>
+    <string name="delete_user_question">Delete %1$s's account? Their reviews stay without an author.</string>
+    <string name="delete_teacher_question">Delete %1$s's account? Their reviews stay without an author and their books become University books.</string>
     <string name="remove_email_question">Remove %1$s? A teacher registered with it becomes a student.</string>
     <string name="delete_item_question">Delete “%1$s”? Only items no book uses can be deleted.</string>
     <string name="nothing_here">Nothing here yet</string>
-    <string name="this_is_you">%1$s · That\'s you</string>
+    <string name="this_is_you">%1$s · That's you</string>
 </resources>

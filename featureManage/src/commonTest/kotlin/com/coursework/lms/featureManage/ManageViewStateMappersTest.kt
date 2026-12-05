@@ -39,6 +39,15 @@ class ManageViewStateMappersTest {
     }
 
     @Test
+    fun onlyTeachersCanOwnBooks() {
+        val mapper = UserItemViewStateMapper()
+        val params = UserItemViewStateMapper.Params(currentUserId = 18)
+        assertEquals(true, mapper.map(user, params).canOwnBooks)
+        assertEquals(false, mapper.map(user.copy(role = UserType.Student), params).canOwnBooks)
+        assertEquals(false, mapper.map(user.copy(role = UserType.Admin), params).canOwnBooks)
+    }
+
+    @Test
     fun unregisteredTeacherEmail() {
         val state = TeacherEmailItemViewStateMapper().map(TeacherEmail(id = 3, email = "a@polytechnic.am", account = null))
         assertEquals(StringValue.StringResource(Strings.not_registered), state.account)

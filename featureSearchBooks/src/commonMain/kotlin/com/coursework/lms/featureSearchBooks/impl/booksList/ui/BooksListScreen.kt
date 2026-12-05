@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import com.coursework.lms.core.paging.Pager
 import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.ui.IconButton
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.ui.TextField
 import com.coursework.lms.core.presentation.books.BookViewState
@@ -81,13 +82,19 @@ private fun BooksListScreen(
             dataLoadingState = booksPager.initialLoadState.toDataLoadingState(),
             onRefresh = callbacks::onRefresh,
         ) {
-            BookList(
-                booksPager = booksPager,
-                onBookClick = callbacks::onBookClick,
-                emptyListPlaceholder = {
-                    NoBooksFoundView()
-                }
-            )
+            PullToRefresh(
+                modifier = Modifier.fillMaxSize(),
+                isRefreshing = state.isRefreshing,
+                onRefresh = callbacks::onPullToRefresh,
+            ) {
+                BookList(
+                    booksPager = booksPager,
+                    onBookClick = callbacks::onBookClick,
+                    emptyListPlaceholder = {
+                        NoBooksFoundView()
+                    }
+                )
+            }
         }
     }
 }

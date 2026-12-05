@@ -38,12 +38,13 @@ data class ManageViewState(
     val catalogLoadingState: DataLoadingState = DataLoadingState.Loading,
     val newCatalogItem: String = "",
     val dialog: ManageDialog? = null,
+    val isRefreshing: Boolean = false,
 )
 
 @Immutable
 sealed interface ManageDialog {
     data class ChangeRole(val userId: Long, val name: String, val role: UserType) : ManageDialog
-    data class DeleteUser(val userId: Long, val name: String) : ManageDialog
+    data class DeleteUser(val userId: Long, val name: String, val canOwnBooks: Boolean) : ManageDialog
     data class RemoveTeacherEmail(val id: Long, val email: String) : ManageDialog
     data class RenameCatalogItem(val id: Int, val name: String) : ManageDialog
     data class DeleteCatalogItem(val id: Int, val name: String) : ManageDialog
@@ -56,6 +57,7 @@ data class UserItemViewState(
     val email: String,
     val role: UserType,
     val isSelf: Boolean,
+    val canOwnBooks: Boolean,
 )
 
 @Immutable
@@ -70,6 +72,7 @@ interface ManageUiCallbacks {
 
     fun onSectionSelect(section: ManageSection)
     fun onRefresh()
+    fun onPullToRefresh()
     fun onUserQueryType(query: String)
     fun onRoleSelect(user: UserItemViewState, role: UserType)
     fun onDeleteUserClick(user: UserItemViewState)

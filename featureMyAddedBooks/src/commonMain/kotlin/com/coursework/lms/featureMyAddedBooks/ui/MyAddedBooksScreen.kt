@@ -14,6 +14,7 @@ import com.coursework.lms.core.paging.Pager
 import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.ui.ContentWithFab
 import com.coursework.lms.core.ui.IconButton
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.ui.BookList
@@ -61,10 +62,16 @@ private fun MyAddedBooksScreen(
         dataLoadingState = booksPager.initialLoadState.toDataLoadingState(),
         onRefresh = callbacks::onRefresh,
     ) {
-        MyAddedBooksContent(
-            callbacks = callbacks,
-            booksPager = booksPager,
-        )
+        PullToRefresh(
+            modifier = Modifier.fillMaxSize(),
+            isRefreshing = state.isRefreshing,
+            onRefresh = callbacks::onPullToRefresh,
+        ) {
+            MyAddedBooksContent(
+                callbacks = callbacks,
+                booksPager = booksPager,
+            )
+        }
     }
 
     state.bookToDelete?.let { book ->

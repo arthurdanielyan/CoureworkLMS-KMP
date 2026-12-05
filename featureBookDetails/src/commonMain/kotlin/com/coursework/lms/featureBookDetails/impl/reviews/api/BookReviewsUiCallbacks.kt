@@ -9,6 +9,7 @@ internal interface BookReviewsUiCallbacks {
     fun onSelectReviewFilter(filter: FilterViewState)
     fun onBackClick()
     fun onRefresh()
+    fun onPullToRefresh()
     fun onDeleteReviewClick(reviewId: Long)
     fun onConfirmDeleteReview()
     fun onDismissDialog()

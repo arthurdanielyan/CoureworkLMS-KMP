@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +34,7 @@ import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.lms.core.ui.AsyncImage
 import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.ui.SpacerHeight
 import com.coursework.lms.core.ui.SpacerWidth
 import com.coursework.lms.core.ui.contrastClickable
@@ -87,28 +90,35 @@ fun CirculationScreen(
             dataLoadingState = pager.initialLoadState.toDataLoadingState(),
             onRefresh = callbacks::onRefresh,
         ) {
-            if (pager.initialLoadState == PagingLoadState.Success && pager.viewStates.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
-                ) {
-                    Text(
-                        text = stringResource(Strings.no_reservations),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-            } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    pagedItems(pager = pager, key = { it.id }) { item ->
-                        CirculationItem(
-                            item = item,
-                            isBusy = state.busyReservationId == item.id,
-                            callbacks = callbacks,
+            PullToRefresh(
+                modifier = Modifier.fillMaxSize(),
+                isRefreshing = state.isRefreshing,
+                onRefresh = callbacks::onPullToRefresh,
+            ) {
+                if (pager.initialLoadState == PagingLoadState.Success && pager.viewStates.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(Strings.no_reservations),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
-                    pagingAppendSlot(pager)
+                } else {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        pagedItems(pager = pager, key = { it.id }) { item ->
+                            CirculationItem(
+                                item = item,
+                                isBusy = state.busyReservationId == item.id,
+                                callbacks = callbacks,
+                            )
+                        }
+                        pagingAppendSlot(pager)
+                    }
                 }
             }
         }

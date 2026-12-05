@@ -177,6 +177,13 @@ class Pager<S, V>(
         startRefresh(pagesToFetch = nextPage.coerceAtLeast(1))
     }
 
+    suspend fun refreshAndAwait(): PagingLoadState {
+        refreshJob?.join()
+        refresh()
+        refreshJob?.join()
+        return refreshState
+    }
+
     private fun startRefresh(pagesToFetch: Int) {
         if (refreshJob?.isActive == true) return
 

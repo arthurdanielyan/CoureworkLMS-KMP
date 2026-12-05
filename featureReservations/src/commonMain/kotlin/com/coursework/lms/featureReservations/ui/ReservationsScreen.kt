@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -32,6 +34,7 @@ import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.presentation.paging.pagingAppendSlot
 import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.ui.AsyncImage
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.ui.SpacerHeight
 import com.coursework.lms.core.ui.SpacerWidth
 import com.coursework.lms.core.ui.TextButton
@@ -91,6 +94,8 @@ fun ReservationsScreen(
                 emptyText = Strings.no_reservations,
                 key = { it.id },
                 onRefresh = callbacks::onRefresh,
+                isRefreshing = state.isRefreshing,
+                onPullToRefresh = callbacks::onPullToRefresh,
             ) { item ->
                 ReservationItem(item = item, callbacks = callbacks)
             }
@@ -100,6 +105,8 @@ fun ReservationsScreen(
                 emptyText = Strings.no_waitlist,
                 key = { it.bookId },
                 onRefresh = callbacks::onRefresh,
+                isRefreshing = state.isRefreshing,
+                onPullToRefresh = callbacks::onPullToRefresh,
             ) { item ->
                 WaitlistItem(item = item, callbacks = callbacks)
             }
@@ -117,6 +124,8 @@ private fun <V : Any> PagedList(
     emptyText: StringResource,
     key: (V) -> Any,
     onRefresh: () -> Unit,
+    isRefreshing: Boolean,
+    onPullToRefresh: () -> Unit,
     itemContent: @Composable (V) -> Unit,
 ) {
     LoadingStatePresenter(
@@ -124,27 +133,34 @@ private fun <V : Any> PagedList(
         dataLoadingState = pager.initialLoadState.toDataLoadingState(),
         onRefresh = onRefresh,
     ) {
-        if (pager.initialLoadState == PagingLoadState.Success && pager.viewStates.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            ) {
-                Text(
-                    text = stringResource(emptyText),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = 8.dp),
-            ) {
-                pagedItems(pager = pager, key = key) { item ->
-                    itemContent(item)
+        PullToRefresh(
+            modifier = Modifier.fillMaxSize(),
+            isRefreshing = isRefreshing,
+            onRefresh = onPullToRefresh,
+        ) {
+            if (pager.initialLoadState == PagingLoadState.Success && pager.viewStates.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                ) {
+                    Text(
+                        text = stringResource(emptyText),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
                 }
-                pagingAppendSlot(pager)
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                ) {
+                    pagedItems(pager = pager, key = key) { item ->
+                        itemContent(item)
+                    }
+                    pagingAppendSlot(pager)
+                }
             }
         }
     }

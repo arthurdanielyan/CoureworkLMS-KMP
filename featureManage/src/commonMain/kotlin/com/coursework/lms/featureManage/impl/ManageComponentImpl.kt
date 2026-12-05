@@ -35,9 +35,12 @@ import com.coursework.lms.featureManage.api.TeacherEmailItemViewState
 import com.coursework.lms.featureManage.api.UserItemViewState
 import com.coursework.lms.featureManage.impl.mapper.TeacherEmailItemViewStateMapper
 import com.coursework.lms.featureManage.impl.mapper.UserItemViewStateMapper
+import com.coursework.lms.core.paging.PagingLoadState
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -104,8 +107,11 @@ internal class ManageComponentImpl(
         getTeacherEmailsUseCase(page = page, size = size).getOrThrow()
     }
 
+    private val refreshEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     init {
         loadCatalog()
+        observeRefresh()
         _uiState.map { it.userQuery }
             .distinctUntilChanged()
             .drop(1)
@@ -126,20 +132,41 @@ internal class ManageComponentImpl(
     private fun loadCatalog() {
         componentScope.launch {
             _uiState.update { it.copy(catalogLoadingState = DataLoadingState.Loading) }
-            val result = when (_uiState.value.catalogList) {
-                CatalogList.Categories -> getCategories()
-                CatalogList.Languages -> getLanguages()
+            fetchCatalog().onFailure { throwable ->
+                _uiState.update { it.copy(catalogLoadingState = throwable.toDataLoadingState()) }
             }
-            result
-                .onSuccess { items ->
-                    _uiState.update {
-                        it.copy(catalogItems = items.toComposeList(), catalogLoadingState = DataLoadingState.Success)
-                    }
-                }
-                .onFailure { throwable ->
-                    _uiState.update { it.copy(catalogLoadingState = throwable.toDataLoadingState()) }
-                }
         }
+    }
+
+    private suspend fun fetchCatalog(): Result<List<NamedItem>> {
+        val result = when (_uiState.value.catalogList) {
+            CatalogList.Categories -> getCategories()
+            CatalogList.Languages -> getLanguages()
+        }
+        return result.onSuccess { items ->
+            _uiState.update {
+                it.copy(catalogItems = items.toComposeList(), catalogLoadingState = DataLoadingState.Success)
+            }
+        }
+    }
+
+    private fun observeRefresh() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                val failure = when (_uiState.value.section) {
+                    ManageSection.Users -> (usersPager.refreshAndAwait() as? PagingLoadState.Error)?.throwable
+                    ManageSection.TeacherEmails -> (teacherEmailsPager.refreshAndAwait() as? PagingLoadState.Error)?.throwable
+                    ManageSection.Catalog -> fetchCatalog().exceptionOrNull()
+                }
+                failure?.let { snackbarMessageSender.sendSnackbarMessage(it.toErrorMessage()) }
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
+        }
+    }
+
+    override fun onPullToRefresh() {
+        _uiState.update { it.copy(isRefreshing = true) }
+        refreshEvent.tryEmit(Unit)
     }
 
     override fun onSectionSelect(section: ManageSection) {
@@ -164,7 +191,7 @@ internal class ManageComponentImpl(
     }
 
     override fun onDeleteUserClick(user: UserItemViewState) {
-        _uiState.update { it.copy(dialog = ManageDialog.DeleteUser(user.id, user.name)) }
+        _uiState.update { it.copy(dialog = ManageDialog.DeleteUser(user.id, user.name, user.canOwnBooks)) }
     }
 
     override fun onNewTeacherEmailType(email: String) {

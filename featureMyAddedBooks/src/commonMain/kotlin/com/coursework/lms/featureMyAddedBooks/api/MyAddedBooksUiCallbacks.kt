@@ -7,6 +7,7 @@ import com.coursework.lms.core.presentation.books.BookViewState
 interface MyAddedBooksUiCallbacks {
 
     fun onRefresh()
+    fun onPullToRefresh()
     fun onAddBookClick()
     fun onBookClick(book: BookViewState)
     fun onModifyBookClick(book: BookViewState)

@@ -11,4 +11,5 @@ internal interface BooksListUiCallbacks {
     fun onSearchFiltersClick()
     fun onAddBookClick()
     fun onRefresh()
+    fun onPullToRefresh()
 }

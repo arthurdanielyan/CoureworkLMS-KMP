@@ -40,6 +40,7 @@ import com.coursework.lms.core.ui.FiveStarsRating
 import com.coursework.lms.core.ui.IconButton
 import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.ui.topBar.ContentWithTopBarHeader
 import com.coursework.lms.core.ui.topBar.TopBarBackButton
 import com.coursework.lms.core.ui.topBar.TopBarWithBackButton
@@ -130,10 +131,16 @@ private fun BookDetailsScreen(
             onRefresh = callbacks::onRefresh
         ) {
             state.bookDetails?.let {
-                BookDetailsContent(
-                    state = state,
-                    callbacks = callbacks,
-                )
+                PullToRefresh(
+                    modifier = Modifier.fillMaxSize(),
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = callbacks::onPullToRefresh,
+                ) {
+                    BookDetailsContent(
+                        state = state,
+                        callbacks = callbacks,
+                    )
+                }
             }
         }
     }

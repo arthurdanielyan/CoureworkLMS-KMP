@@ -3,9 +3,11 @@ package com.coursework.lms.featureNotifications.api
 import androidx.compose.runtime.Immutable
 import com.coursework.lms.core.decompose.AppComponentContext
 import com.coursework.lms.core.paging.Pager
+import kotlinx.coroutines.flow.StateFlow
 
 interface NotificationsComponent {
 
+    val uiState: StateFlow<NotificationsViewState>
     val uiCallbacks: NotificationsUiCallbacks
     val notificationsPager: Pager<*, NotificationItemViewState>
 
@@ -21,9 +23,15 @@ interface NotificationsUiCallbacks {
 
     fun onBackClick()
     fun onRefresh()
+    fun onPullToRefresh()
     fun onNotificationClick(notification: NotificationItemViewState)
     fun onMarkAllReadClick()
 }
+
+@Immutable
+data class NotificationsViewState(
+    val isRefreshing: Boolean = false,
+)
 
 @Immutable
 data class NotificationItemViewState(

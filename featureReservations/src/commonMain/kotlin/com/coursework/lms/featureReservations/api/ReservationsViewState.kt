@@ -9,6 +9,7 @@ enum class ReservationsTab { Reservations, Waitlist }
 data class ReservationsViewState(
     val selectedTab: ReservationsTab = ReservationsTab.Reservations,
     val dialog: ReservationsDialog? = null,
+    val isRefreshing: Boolean = false,
 )
 
 @Immutable

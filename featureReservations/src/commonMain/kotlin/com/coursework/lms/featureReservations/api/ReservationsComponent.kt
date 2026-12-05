@@ -24,6 +24,7 @@ interface ReservationsUiCallbacks {
 
     fun onTabSelect(tab: ReservationsTab)
     fun onRefresh()
+    fun onPullToRefresh()
     fun onBookClick(bookId: Long, title: String)
     fun onCancelReservationClick(reservationId: Long)
     fun onLeaveWaitlistClick(bookId: Long)

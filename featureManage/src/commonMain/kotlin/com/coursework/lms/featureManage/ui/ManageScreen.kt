@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -32,6 +34,7 @@ import com.coursework.lms.core.presentation.paging.toDataLoadingState
 import com.coursework.lms.core.presentation.viewState.StringValue
 import com.coursework.lms.core.presentation.viewState.toComposeList
 import com.coursework.lms.core.ui.PrimaryButton
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.ui.SpacerHeight
 import com.coursework.lms.core.ui.SpacerWidth
 import com.coursework.lms.core.ui.TextButton
@@ -54,6 +57,7 @@ import lms.featuremanage.generated.resources.change
 import lms.featuremanage.generated.resources.change_role_question
 import lms.featuremanage.generated.resources.delete
 import lms.featuremanage.generated.resources.delete_item_question
+import lms.featuremanage.generated.resources.delete_teacher_question
 import lms.featuremanage.generated.resources.delete_user_question
 import lms.featuremanage.generated.resources.keep
 import lms.featuremanage.generated.resources.languages
@@ -130,7 +134,7 @@ private fun UsersSection(
         label = stringResource(Strings.search_users),
         singleLine = true,
     )
-    PagedList(pager = pager, key = { it.id }, onRefresh = callbacks::onRefresh) { user ->
+    PagedList(pager = pager, key = { it.id }, state = state, callbacks = callbacks) { user ->
         UserItem(user = user, callbacks = callbacks)
     }
 }
@@ -194,7 +198,7 @@ private fun TeacherEmailsSection(
         onValueChange = callbacks::onNewTeacherEmailType,
         onAddClick = callbacks::onAddTeacherEmailClick,
     )
-    PagedList(pager = pager, key = { it.id }, onRefresh = callbacks::onRefresh) { item ->
+    PagedList(pager = pager, key = { it.id }, state = state, callbacks = callbacks) { item ->
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -254,28 +258,34 @@ private fun CatalogSection(
         dataLoadingState = state.catalogLoadingState,
         onRefresh = callbacks::onRefresh,
     ) {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(items = state.catalogItems, key = { it.id }) { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = item.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    TextButton(
-                        text = stringResource(Strings.rename),
-                        onClick = { callbacks.onRenameCatalogItemClick(item) },
-                    )
-                    TextButton(
-                        text = stringResource(Strings.delete),
-                        onClick = { callbacks.onDeleteCatalogItemClick(item) },
-                    )
+        PullToRefresh(
+            modifier = Modifier.fillMaxSize(),
+            isRefreshing = state.isRefreshing,
+            onRefresh = callbacks::onPullToRefresh,
+        ) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(items = state.catalogItems, key = { it.id }) { item ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            modifier = Modifier.weight(1f),
+                            text = item.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        TextButton(
+                            text = stringResource(Strings.rename),
+                            onClick = { callbacks.onRenameCatalogItemClick(item) },
+                        )
+                        TextButton(
+                            text = stringResource(Strings.delete),
+                            onClick = { callbacks.onDeleteCatalogItemClick(item) },
+                        )
+                    }
                 }
             }
         }
@@ -315,30 +325,38 @@ private fun AddRow(
 private fun <V : Any> PagedList(
     pager: Pager<*, V>,
     key: (V) -> Any,
-    onRefresh: () -> Unit,
+    state: ManageViewState,
+    callbacks: ManageUiCallbacks,
     itemContent: @Composable (V) -> Unit,
 ) {
     LoadingStatePresenter(
         modifier = Modifier.fillMaxSize(),
         dataLoadingState = pager.initialLoadState.toDataLoadingState(),
-        onRefresh = onRefresh,
+        onRefresh = callbacks::onRefresh,
     ) {
-        if (pager.initialLoadState == PagingLoadState.Success && pager.viewStates.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-            ) {
-                Text(
-                    text = stringResource(Strings.nothing_here),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-        } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                pagedItems(pager = pager, key = key) { itemContent(it) }
-                pagingAppendSlot(pager)
+        PullToRefresh(
+            modifier = Modifier.fillMaxSize(),
+            isRefreshing = state.isRefreshing,
+            onRefresh = callbacks::onPullToRefresh,
+        ) {
+            if (pager.initialLoadState == PagingLoadState.Success && pager.viewStates.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                ) {
+                    Text(
+                        text = stringResource(Strings.nothing_here),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    pagedItems(pager = pager, key = key) { itemContent(it) }
+                    pagingAppendSlot(pager)
+                }
             }
         }
     }
@@ -376,7 +394,11 @@ private fun ManageDialogContent(
     }
     val question = when (dialog) {
         is ManageDialog.ChangeRole -> stringResource(Strings.change_role_question, dialog.name, stringResource(dialog.role.title()))
-        is ManageDialog.DeleteUser -> stringResource(Strings.delete_user_question, dialog.name)
+        is ManageDialog.DeleteUser -> if (dialog.canOwnBooks) {
+            stringResource(Strings.delete_teacher_question, dialog.name)
+        } else {
+            stringResource(Strings.delete_user_question, dialog.name)
+        }
         is ManageDialog.RemoveTeacherEmail -> stringResource(Strings.remove_email_question, dialog.email)
         is ManageDialog.DeleteCatalogItem -> stringResource(Strings.delete_item_question, dialog.name)
         is ManageDialog.RenameCatalogItem -> ""

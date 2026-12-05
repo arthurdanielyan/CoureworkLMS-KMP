@@ -16,6 +16,13 @@ import com.coursework.lms.featureNotifications.api.NotificationsUiCallbacks
 import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.featureNotifications.impl.mapper.NotificationViewStateMapper
 import com.coursework.lms.root.api.RootScreenConfig
+import com.coursework.lms.core.paging.PagingLoadState
+import com.coursework.lms.featureNotifications.api.NotificationsViewState
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.ExperimentalTime
 
@@ -35,6 +42,10 @@ internal class NotificationsComponentImpl(
     }
 
     private val loaded = mutableMapOf<Long, Notification>()
+    private val refreshEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    private val _uiState = MutableStateFlow(NotificationsViewState())
+    override val uiState = _uiState.asStateFlow()
 
     override val uiCallbacks = this
 
@@ -53,8 +64,29 @@ internal class NotificationsComponentImpl(
         appRouter.pop()
     }
 
+    init {
+        observeRefresh()
+    }
+
+    private fun observeRefresh() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                val result = notificationsPager.refreshAndAwait()
+                if (result is PagingLoadState.Error) {
+                    snackbarMessageSender.sendSnackbarMessage(result.throwable.toErrorMessage())
+                }
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
+        }
+    }
+
     override fun onRefresh() {
         notificationsPager.refresh()
+    }
+
+    override fun onPullToRefresh() {
+        _uiState.update { it.copy(isRefreshing = true) }
+        refreshEvent.tryEmit(Unit)
     }
 
     override fun onNotificationClick(notification: NotificationItemViewState) {

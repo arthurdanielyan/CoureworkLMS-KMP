@@ -14,4 +14,5 @@ internal data class BookReviewsViewState(
     val ratingDistributionLoadingState: DataLoadingState = DataLoadingState.Loading,
     val isAdmin: Boolean = false,
     val reviewToDelete: Long? = null,
+    val isRefreshing: Boolean = false,
 )

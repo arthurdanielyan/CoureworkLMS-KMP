@@ -14,15 +14,21 @@ import com.coursework.lms.featureFavorites.api.FavouritesComponent
 import com.coursework.lms.featureFavorites.api.FavouritesUiCallbacks
 import com.coursework.lms.featureFavorites.api.FavouritesViewState
 import com.coursework.lms.root.api.RootScreenConfig
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.coursework.lms.core.paging.PagingLoadState
+import com.coursework.lms.core.presentation.snackbar.SnackbarMessageSender
+import com.coursework.lms.core.presentation.viewState.toErrorMessage
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
 internal class FavouritesComponentImpl(
     appComponentContext: AppComponentContext,
     private val getFavourites: GetFavouritesUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
+    private val snackbarMessageSender: SnackbarMessageSender,
 ) : FavouritesComponent,
     FavouritesUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -32,11 +38,16 @@ internal class FavouritesComponentImpl(
     }
 
     private val dataLoadingState = MutableStateFlow(DataLoadingState.Loading)
+    private val isRefreshing = MutableStateFlow(false)
+    private val refreshEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    override val uiState = dataLoadingState.mapLatest { dataLoadingState ->
-
+    override val uiState = combine(
+        dataLoadingState,
+        isRefreshing,
+    ) { dataLoadingState, isRefreshing ->
         FavouritesViewState(
             dataLoadingState = dataLoadingState,
+            isRefreshing = isRefreshing,
         )
     }.stateInWhileSubscribed(componentScope, FavouritesViewState())
 
@@ -52,6 +63,7 @@ internal class FavouritesComponentImpl(
     }
 
     init {
+        observeRefresh()
         var isFirstResume = true
         lifecycle.doOnResume {
             if (isFirstResume) {
@@ -62,8 +74,25 @@ internal class FavouritesComponentImpl(
         }
     }
 
+    private fun observeRefresh() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                val result = booksPager.refreshAndAwait()
+                if (result is PagingLoadState.Error) {
+                    snackbarMessageSender.sendSnackbarMessage(result.throwable.toErrorMessage())
+                }
+                isRefreshing.update { false }
+            }
+        }
+    }
+
     override fun onRefresh() {
         booksPager.invalidate()
+    }
+
+    override fun onPullToRefresh() {
+        isRefreshing.update { true }
+        refreshEvent.tryEmit(Unit)
     }
 
     override fun onBookClick(book: BookViewState) {

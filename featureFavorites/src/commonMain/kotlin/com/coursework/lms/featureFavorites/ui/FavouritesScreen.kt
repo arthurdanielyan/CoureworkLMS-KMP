@@ -15,6 +15,7 @@ import com.coursework.lms.core.presentation.LoadingStatePresenter
 import com.coursework.lms.core.presentation.books.BookViewState
 import com.coursework.lms.core.presentation.books.ui.BookList
 import com.coursework.lms.core.presentation.paging.toDataLoadingState
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.featureFavorites.api.FavouritesComponent
 import com.coursework.lms.featureFavorites.api.FavouritesUiCallbacks
 import com.coursework.lms.featureFavorites.api.FavouritesViewState
@@ -47,10 +48,16 @@ private fun FavouritesScreen(
         dataLoadingState = booksPager.initialLoadState.toDataLoadingState(),
         onRefresh = callbacks::onRefresh,
     ) {
-        FavouritesContent(
-            callbacks = callbacks,
-            booksPager = booksPager,
-        )
+        PullToRefresh(
+            modifier = Modifier.fillMaxSize(),
+            isRefreshing = state.isRefreshing,
+            onRefresh = callbacks::onPullToRefresh,
+        ) {
+            FavouritesContent(
+                callbacks = callbacks,
+                booksPager = booksPager,
+            )
+        }
     }
 }
 

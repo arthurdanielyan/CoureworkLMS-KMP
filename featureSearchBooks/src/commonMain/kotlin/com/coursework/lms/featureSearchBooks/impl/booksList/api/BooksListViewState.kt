@@ -6,4 +6,5 @@ import androidx.compose.runtime.Immutable
 internal data class BooksListViewState(
     val searchInput: String = "",
     val showAddBookButton: Boolean = false,
+    val isRefreshing: Boolean = false,
 )

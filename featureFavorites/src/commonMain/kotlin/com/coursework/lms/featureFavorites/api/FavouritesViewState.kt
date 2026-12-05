@@ -6,4 +6,5 @@ import com.coursework.lms.core.presentation.viewState.DataLoadingState
 @Immutable
 data class FavouritesViewState(
     val dataLoadingState: DataLoadingState = DataLoadingState.Loading,
+    val isRefreshing: Boolean = false,
 )

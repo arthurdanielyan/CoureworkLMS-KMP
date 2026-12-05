@@ -29,6 +29,7 @@ val searchBooksModule = module {
                 getBooksUseCase = get(),
                 bookViewStateMapper = get(),
                 getUserTypeUseCase = get(),
+                snackbarMessageSender = get(),
             )
         }
     }

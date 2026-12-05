@@ -11,6 +11,7 @@ val favouritesModule = module {
                 appComponentContext = appComponentContext,
                 getFavourites = get(),
                 bookViewStateMapper = get(),
+                snackbarMessageSender = get(),
             )
         }
     }

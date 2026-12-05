@@ -25,10 +25,13 @@ import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
 import com.coursework.lms.domain.user.model.UserType
 import com.coursework.lms.domain.user.usecase.GetUserTypeUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetReviewSummaryUseCase
+import com.coursework.lms.core.paging.PagingLoadState
+import com.coursework.lms.core.utils.combine
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lms.featurebookdetails.generated.resources.all
@@ -82,6 +85,7 @@ internal class BookReviewsComponentImpl(
 
     private val isAdmin = MutableStateFlow(false)
     private val reviewToDelete = MutableStateFlow<Long?>(null)
+    private val isRefreshing = MutableStateFlow(false)
 
     override val uiState = combine(
         ratingDistribution,
@@ -89,13 +93,15 @@ internal class BookReviewsComponentImpl(
         ratingDistributionLoadingState,
         isAdmin,
         reviewToDelete,
-    ) { ratingDistribution, reviewFilters, dataLoadingState, isAdmin, reviewToDelete ->
+        isRefreshing,
+    ) { ratingDistribution, reviewFilters, dataLoadingState, isAdmin, reviewToDelete, isRefreshing ->
         BookReviewsViewState(
             ratingDistribution = ratingDistribution,
             reviewFilters = reviewFilters.toComposeList(),
             ratingDistributionLoadingState = dataLoadingState,
             isAdmin = isAdmin,
             reviewToDelete = reviewToDelete,
+            isRefreshing = isRefreshing,
         )
     }.stateInWhileSubscribed(componentScope, BookReviewsViewState())
 
@@ -169,16 +175,29 @@ internal class BookReviewsComponentImpl(
     private fun getRatingDistribution() {
         componentScope.launch {
             refreshEvent.collectLatest {
-                getReviewSummaryUseCase(params.bookId)
-                    .onSuccess { result ->
-                        ratingDistribution.update {
-                            ratingDistributionViewStateMapper.map(result)
+                // A pull also reloads the list and keeps the current content on screen if it fails.
+                val isPull = isRefreshing.value
+                coroutineScope {
+                    val listRefresh = if (isPull) async { reviewsPager.refreshAndAwait() } else null
+                    val summaryFailure = getReviewSummaryUseCase(params.bookId)
+                        .onSuccess { result ->
+                            ratingDistribution.update {
+                                ratingDistributionViewStateMapper.map(result)
+                            }
+                            ratingDistributionLoadingState.update { DataLoadingState.Success }
                         }
-                        ratingDistributionLoadingState.update { DataLoadingState.Success }
+                        .onFailure { throwable ->
+                            if (!isPull) ratingDistributionLoadingState.update { throwable.toDataLoadingState() }
+                        }
+                        .exceptionOrNull()
+                    val listFailure = (listRefresh?.await() as? PagingLoadState.Error)?.throwable
+                    if (isPull) {
+                        (summaryFailure ?: listFailure)?.let {
+                            snackbarMessageSender.sendSnackbarMessage(it.toErrorMessage())
+                        }
                     }
-                    .onFailure { throwable ->
-                        ratingDistributionLoadingState.update { throwable.toDataLoadingState() }
-                    }
+                }
+                isRefreshing.update { false }
             }
         }
     }
@@ -200,5 +219,10 @@ internal class BookReviewsComponentImpl(
     override fun onRefresh() {
         refreshEvent.tryEmit(Unit)
         reviewsPager.invalidate()
+    }
+
+    override fun onPullToRefresh() {
+        isRefreshing.update { true }
+        refreshEvent.tryEmit(Unit)
     }
 }

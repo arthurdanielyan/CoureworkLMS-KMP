@@ -16,8 +16,13 @@ import com.coursework.lms.featureSearchBooks.impl.booksList.api.BooksListCompone
 import com.coursework.lms.featureSearchBooks.impl.booksList.api.BooksListUiCallbacks
 import com.coursework.lms.featureSearchBooks.impl.booksList.api.BooksListViewState
 import com.coursework.lms.root.api.RootScreenConfig
+import com.coursework.lms.core.paging.PagingLoadState
+import com.coursework.lms.core.presentation.snackbar.SnackbarMessageSender
+import com.coursework.lms.core.presentation.viewState.toErrorMessage
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -32,6 +37,7 @@ internal class BooksListComponentImpl(
     private val getBooksUseCase: GetBooksUseCase,
     private val bookViewStateMapper: BookViewStateMapper,
     private val getUserTypeUseCase: GetUserTypeUseCase,
+    private val snackbarMessageSender: SnackbarMessageSender,
 ) : BooksListComponent,
     BooksListUiCallbacks,
     AppComponentContext by appComponentContext {
@@ -43,6 +49,8 @@ internal class BooksListComponentImpl(
 
     private val searchQuery = MutableStateFlow("")
     private val showAddBookButton = MutableStateFlow(false)
+    private val isRefreshing = MutableStateFlow(false)
+    private val refreshEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private var appliedQuery = ""
     private var appliedFilters = searchFilters.value
@@ -66,11 +74,13 @@ internal class BooksListComponentImpl(
     override val uiState = combine(
         searchQuery,
         showAddBookButton,
-    ) { searchQuery, showAddBookButton ->
+        isRefreshing,
+    ) { searchQuery, showAddBookButton, isRefreshing ->
 
         BooksListViewState(
             searchInput = searchQuery,
             showAddBookButton = showAddBookButton,
+            isRefreshing = isRefreshing,
         )
     }.stateInWhileSubscribed(componentScope, BooksListViewState())
 
@@ -79,6 +89,24 @@ internal class BooksListComponentImpl(
     init {
         getUserType()
         observeSearchParams()
+        observeRefresh()
+    }
+
+    private fun observeRefresh() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                val result = booksPager.refreshAndAwait()
+                if (result is PagingLoadState.Error) {
+                    snackbarMessageSender.sendSnackbarMessage(result.throwable.toErrorMessage())
+                }
+                isRefreshing.update { false }
+            }
+        }
+    }
+
+    override fun onPullToRefresh() {
+        isRefreshing.update { true }
+        refreshEvent.tryEmit(Unit)
     }
 
     private fun observeSearchParams() {

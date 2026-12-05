@@ -25,6 +25,7 @@ enum class CirculationFilter { All, Reserved, Borrowed, Overdue }
 data class CirculationViewState(
     val selectedFilter: CirculationFilter = CirculationFilter.Reserved,
     val busyReservationId: Long? = null,
+    val isRefreshing: Boolean = false,
 )
 
 @Immutable
@@ -48,6 +49,7 @@ interface CirculationUiCallbacks {
 
     fun onFilterSelect(filter: CirculationFilter)
     fun onRefresh()
+    fun onPullToRefresh()
     fun onBookClick(item: CirculationItemViewState)
     fun onActionClick(item: CirculationItemViewState)
 }

@@ -22,8 +22,14 @@ import com.coursework.lms.core.utils.mapList
 import com.coursework.lms.featureReservations.impl.mapper.ReservationViewStateMapper
 import com.coursework.lms.featureReservations.impl.mapper.WaitlistItemViewStateMapper
 import com.coursework.lms.root.api.RootScreenConfig
+import com.coursework.lms.core.paging.PagingLoadState
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -67,7 +73,10 @@ internal class ReservationsComponentImpl(
         getMyWaitlistUseCase(page = page, size = size).getOrThrow()
     }
 
+    private val refreshEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     init {
+        observeRefresh()
         var isFirstResume = true
         lifecycle.doOnResume {
             if (isFirstResume) {
@@ -77,6 +86,28 @@ internal class ReservationsComponentImpl(
                 waitlistPager.refreshLoadedPages()
             }
         }
+    }
+
+    private fun observeRefresh() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                val results = coroutineScope {
+                    listOf(
+                        async { reservationsPager.refreshAndAwait() },
+                        async { waitlistPager.refreshAndAwait() },
+                    ).awaitAll()
+                }
+                results.filterIsInstance<PagingLoadState.Error>().firstOrNull()?.let { error ->
+                    snackbarMessageSender.sendSnackbarMessage(error.throwable.toErrorMessage())
+                }
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
+        }
+    }
+
+    override fun onPullToRefresh() {
+        _uiState.update { it.copy(isRefreshing = true) }
+        refreshEvent.tryEmit(Unit)
     }
 
     override fun onTabSelect(tab: ReservationsTab) {

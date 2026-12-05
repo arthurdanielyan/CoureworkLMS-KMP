@@ -20,8 +20,11 @@ import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksComponent
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksUiCallbacks
 import com.coursework.lms.featureMyAddedBooks.api.MyAddedBooksViewState
 import com.coursework.lms.root.api.RootScreenConfig
+import com.coursework.lms.core.paging.PagingLoadState
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lms.featuremyaddedbooks.generated.resources.book_deleted
@@ -68,7 +71,10 @@ internal class MyAddedBooksComponentImpl(
         }
     }
 
+    private val refreshEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     init {
+        observeRefresh()
         var isFirstResume = true
         lifecycle.doOnResume {
             if (isFirstResume) {
@@ -77,6 +83,23 @@ internal class MyAddedBooksComponentImpl(
                 booksPager.refreshLoadedPages()
             }
         }
+    }
+
+    private fun observeRefresh() {
+        componentScope.launch {
+            refreshEvent.collectLatest {
+                val result = booksPager.refreshAndAwait()
+                if (result is PagingLoadState.Error) {
+                    snackbarMessageSender.sendSnackbarMessage(result.throwable.toErrorMessage())
+                }
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
+        }
+    }
+
+    override fun onPullToRefresh() {
+        _uiState.update { it.copy(isRefreshing = true) }
+        refreshEvent.tryEmit(Unit)
     }
 
     override fun onRefresh() {

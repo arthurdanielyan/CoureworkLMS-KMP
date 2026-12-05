@@ -18,6 +18,7 @@ internal data class BookDetailsScreenViewState(
     val topReviews: ComposeList<BookReviewViewState> = emptyComposeList(),
     val showToAllReviewsButton: Boolean = false,
     val myReview: BookReviewViewState? = null,
+    val isRefreshing: Boolean = false,
 )
 
 @Immutable

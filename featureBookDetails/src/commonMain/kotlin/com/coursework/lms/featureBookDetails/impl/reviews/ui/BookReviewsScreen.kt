@@ -37,6 +37,7 @@ import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsUiCallb
 import com.coursework.lms.featureBookDetails.impl.reviews.api.BookReviewsViewState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import com.coursework.lms.core.ui.PullToRefresh
 import com.coursework.lms.core.ui.TextButton
 import lms.featurebookdetails.generated.resources.delete
 import lms.featurebookdetails.generated.resources.delete_review_question
@@ -70,11 +71,17 @@ internal fun BookReviewsScreen(
             dataLoadingState = state.ratingDistributionLoadingState,
             onRefresh = callbacks::onRefresh
         ) {
-            BookReviewsContent(
-                state = state,
-                reviewsPager = reviewsPager,
-                callbacks = callbacks,
-            )
+            PullToRefresh(
+                modifier = Modifier.fillMaxSize(),
+                isRefreshing = state.isRefreshing,
+                onRefresh = callbacks::onPullToRefresh,
+            ) {
+                BookReviewsContent(
+                    state = state,
+                    reviewsPager = reviewsPager,
+                    callbacks = callbacks,
+                )
+            }
         }
     }
 

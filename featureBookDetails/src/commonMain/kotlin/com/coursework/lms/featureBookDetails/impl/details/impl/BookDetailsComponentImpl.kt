@@ -136,6 +136,7 @@ internal class BookDetailsComponentImpl(
     private val refreshEvent = MutableSharedFlow<Unit>(
         replay = 1
     )
+    private val isRefreshing = MutableStateFlow(false)
 
     private val _dialogState = MutableStateFlow<BookDetailsDialogState?>(null)
     override val dialogState = _dialogState.asStateFlow()
@@ -148,15 +149,18 @@ internal class BookDetailsComponentImpl(
         topReviews,
         showToAllReviewsButton,
         myReview,
+        isRefreshing,
     ) { dataLoadingState,
         bookDetails,
         circulationState,
         ratingDistribution,
         topReviews,
         showToAllReviewsButton,
-        myReview ->
+        myReview,
+        isRefreshing ->
 
         BookDetailsScreenViewState(
+            isRefreshing = isRefreshing,
             screenTitleWhileLoading = params.bookTitle,
             dataLoadingState = dataLoadingState,
             bookDetails = bookDetails,
@@ -189,8 +193,12 @@ internal class BookDetailsComponentImpl(
     private fun observeRefresh() {
         componentScope.launch {
             refreshEvent.collectLatest {
-                detailsLoadingState.update { DataLoadingState.Loading }
-                reviewsLoadingState.update { DataLoadingState.Loading }
+                // A pull keeps the current content on screen; any other refresh shows the loader.
+                val isPull = isRefreshing.value
+                if (!isPull) {
+                    detailsLoadingState.update { DataLoadingState.Loading }
+                    reviewsLoadingState.update { DataLoadingState.Loading }
+                }
                 coroutineScope {
                     val details = async { getBookDetailsUseCase(params.bookId) }
                     val reviews = async { loadReviews() }
@@ -201,15 +209,20 @@ internal class BookDetailsComponentImpl(
                             detailsLoadingState.update { DataLoadingState.Success }
                         }
                         .onFailure { throwable ->
-                            detailsLoadingState.update { throwable.toDataLoadingState() }
+                            if (isPull) {
+                                snackbarMessageSender.sendSnackbarMessage(throwable.toErrorMessage())
+                            } else {
+                                detailsLoadingState.update { throwable.toDataLoadingState() }
+                            }
                         }
                     reviews.await()
                         .onSuccess { reviewsLoadingState.update { DataLoadingState.Success } }
                         .onFailure { throwable ->
-                            reviewsLoadingState.update { throwable.toDataLoadingState() }
+                            if (!isPull) reviewsLoadingState.update { throwable.toDataLoadingState() }
                         }
                     circulationRequest.await()
                 }
+                isRefreshing.update { false }
             }
         }
     }
@@ -463,6 +476,11 @@ internal class BookDetailsComponentImpl(
     }
 
     override fun onRefresh() {
+        refreshEvent.tryEmit(Unit)
+    }
+
+    override fun onPullToRefresh() {
+        isRefreshing.update { true }
         refreshEvent.tryEmit(Unit)
     }
 }

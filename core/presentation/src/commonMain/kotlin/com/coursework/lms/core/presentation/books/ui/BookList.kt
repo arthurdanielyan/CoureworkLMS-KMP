@@ -2,8 +2,12 @@ package com.coursework.lms.core.presentation.books.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,7 +37,14 @@ fun BookList(
 ) {
     val isEmpty = booksPager.initialLoadState == PagingLoadState.Success && booksPager.viewStates.isEmpty()
     if (isEmpty) {
-        emptyListPlaceholder()
+        // Scrollable so a pull-to-refresh around the list still works when it's empty.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            emptyListPlaceholder()
+        }
     } else {
         LazyColumn(
             modifier = Modifier

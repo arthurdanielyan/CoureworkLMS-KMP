@@ -7,5 +7,6 @@ import com.coursework.lms.core.presentation.books.BookViewState
 interface FavouritesUiCallbacks {
 
     fun onRefresh()
+    fun onPullToRefresh()
     fun onBookClick(book: BookViewState)
 }
