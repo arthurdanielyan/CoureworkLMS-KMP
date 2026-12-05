@@ -13,7 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,7 +26,11 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.coursework.lms.core.ui.resources.ic_visibility
+import com.coursework.lms.core.ui.resources.ic_visibility_off
+import com.coursework.lms.core.ui.resources.Res.drawable as CoreDrawables
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.vectorResource
 
 @Composable
 fun TextField(
@@ -44,6 +50,7 @@ fun TextField(
     trailingIcon: @Composable (() -> Unit)? = null,
 ) {
     val isPassword = keyboardType == KeyboardType.Password
+    var isPasswordShown by rememberSaveable { mutableStateOf(false) }
     var revealedIndex by remember { mutableIntStateOf(NO_REVEAL) }
     LaunchedEffect(revealedIndex) {
         if (revealedIndex != NO_REVEAL) {
@@ -91,13 +98,22 @@ fun TextField(
                 imeAction = imeAction,
             ),
             singleLine = singleLine,
-            visualTransformation = if (isPassword) {
+            visualTransformation = if (isPassword && !isPasswordShown) {
                 PasswordRevealTransformation(revealedIndex)
             } else {
                 VisualTransformation.None
             },
             leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
+            trailingIcon = trailingIcon ?: if (isPassword) {
+                {
+                    PasswordVisibilityToggle(
+                        isPasswordShown = isPasswordShown,
+                        onClick = { isPasswordShown = !isPasswordShown },
+                    )
+                }
+            } else {
+                null
+            },
         )
         if (errorMessageEnabled) {
             Text(
@@ -107,6 +123,20 @@ fun TextField(
             )
         }
     }
+}
+
+@Composable
+private fun PasswordVisibilityToggle(
+    isPasswordShown: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        imageVector = vectorResource(
+            if (isPasswordShown) CoreDrawables.ic_visibility_off else CoreDrawables.ic_visibility
+        ),
+        contentDescription = if (isPasswordShown) "Hide password" else "Show password",
+        onClick = onClick,
+    )
 }
 
 private const val NO_REVEAL = -1
