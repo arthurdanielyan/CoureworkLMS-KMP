@@ -44,7 +44,7 @@ internal class SnackbarHost(
         },
     )
 
-    var currentSnackbarMessage by mutableStateOf("")
+    var currentMessage by mutableStateOf<SnackbarMessage?>(null)
         private set
 
     var isVisible by mutableStateOf(false)
@@ -77,7 +77,7 @@ internal class SnackbarHost(
                 }
                 anchoredDraggable.snapTo(SnackbarState.Visible)
                 shownMessageId = message.id
-                currentSnackbarMessage = message.text
+                currentMessage = message
                 isVisible = true
 
                 if (message.isUserAware.not()) {
@@ -86,6 +86,12 @@ internal class SnackbarHost(
                 }
             }
         }
+    }
+
+    fun onActionClick() {
+        val message = currentMessage ?: return
+        message.onAction?.invoke()
+        snackbarMessageReceiver.dismiss(message.id)
     }
 
     private fun observeSnackbarDrag() {

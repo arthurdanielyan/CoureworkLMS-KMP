@@ -22,5 +22,9 @@ kotlin {
             implementation(projects.featureEditBook)
             implementation(projects.featureNotifications)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }

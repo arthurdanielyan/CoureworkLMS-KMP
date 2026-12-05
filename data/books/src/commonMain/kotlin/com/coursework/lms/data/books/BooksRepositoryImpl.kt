@@ -8,6 +8,7 @@ import com.coursework.lms.data.books.mapper.BooksQueryMapper
 import com.coursework.lms.data.common.response.toPagingResult
 import com.coursework.lms.domain.bookDetails.model.BookDetails
 import com.coursework.lms.domain.books.model.Book
+import com.coursework.lms.domain.books.model.DownloadedFile
 import com.coursework.lms.domain.books.model.SearchFilters
 import com.coursework.lms.domain.books.repository.BooksRepository
 
@@ -52,14 +53,23 @@ internal class BooksRepositoryImpl(
         }
     }
 
-    override suspend fun downloadPdf(book: BookDetails): Result<Unit> {
+    override suspend fun downloadPdf(book: BookDetails): Result<DownloadedFile> {
         return runSuspendCatching {
             val pdfUrl = book.pdfUrl ?: throw IllegalArgumentException("Book has no pdf url")
-            downloader.downloadFile(
+            val location = downloader.downloadFile(
                 url = pdfUrl,
-                mimeType = "application/pdf",
+                mimeType = PdfMimeType,
                 title = book.title,
             )
+            DownloadedFile(location = location, mimeType = PdfMimeType)
         }
+    }
+
+    override fun openDownloadedFile(file: DownloadedFile): Result<Unit> {
+        return runCatching { downloader.openFile(file.location, file.mimeType) }
+    }
+
+    private companion object {
+        const val PdfMimeType = "application/pdf"
     }
 }

@@ -28,6 +28,10 @@ import com.coursework.lms.domain.bookDetails.usecase.GetBookReviewsUseCase
 import com.coursework.lms.domain.bookDetails.usecase.GetReviewSummaryUseCase
 import com.coursework.lms.domain.bookDetails.usecase.SaveMyReviewUseCase
 import com.coursework.lms.domain.books.usecase.DownloadPdfUseCase
+import com.coursework.lms.domain.books.usecase.OpenDownloadedFileUseCase
+import com.coursework.lms.core.presentation.snackbar.SnackbarAction
+import lms.featurebookdetails.generated.resources.cant_open_pdf
+import lms.featurebookdetails.generated.resources.open
 import com.coursework.lms.domain.books.usecase.SetFavouriteUseCase
 import com.coursework.lms.domain.reservations.model.BookCirculation
 import com.coursework.lms.domain.reservations.usecase.CancelReservationUseCase
@@ -77,6 +81,7 @@ internal class BookDetailsComponentImpl(
     private val params: BookDetailsComponent.Params,
     private val getBookDetailsUseCase: GetBookDetailsUseCase,
     private val downloadPdfUseCase: DownloadPdfUseCase,
+    private val openDownloadedFileUseCase: OpenDownloadedFileUseCase,
     private val bookDetailsViewStateMapper: BookDetailsViewStateMapper,
     private val getReviewSummaryUseCase: GetReviewSummaryUseCase,
     private val ratingDistributionViewStateMapper: RatingDistributionViewStateMapper,
@@ -292,9 +297,14 @@ internal class BookDetailsComponentImpl(
                 StringValue.StringResource(Strings.pdf_downloading, listOf(book.title))
             )
             downloadPdfUseCase(book)
-                .onSuccess {
+                .onSuccess { file ->
                     snackbarMessageSender.sendSnackbarMessage(
-                        StringValue.StringResource(Strings.pdf_downloaded, listOf(book.title))
+                        message = StringValue.StringResource(Strings.pdf_downloaded, listOf(book.title)),
+                        action = SnackbarAction(label = StringValue.StringResource(Strings.open)) {
+                            openDownloadedFileUseCase(file).onFailure {
+                                snackbarMessageSender.sendSnackbarMessage(StringValue.StringResource(Strings.cant_open_pdf))
+                            }
+                        },
                     )
                 }
                 .onFailure { throwable ->

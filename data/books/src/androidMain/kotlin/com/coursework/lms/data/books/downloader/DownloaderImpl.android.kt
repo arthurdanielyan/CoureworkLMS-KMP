@@ -3,6 +3,8 @@ package com.coursework.lms.data.books.downloader
 import android.app.DownloadManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -32,21 +34,30 @@ actual class DownloaderImpl(
         url: String,
         mimeType: String,
         title: String
-    ) {
+    ): String {
         val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "pdf"
         val fileName = downloadFileName(title, extension)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val savedFile = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             saveToDownloads(url, mimeType, fileName)
         } else {
             downloadWithSystemDownloader(url, mimeType, title, fileName)
         }
+        return savedFile.toString()
+    }
+
+    actual override fun openFile(location: String, mimeType: String) {
+        val view = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(location.toUri(), mimeType)
+            // The context is the application's, so the viewer starts in its own task.
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(view)
     }
 
     // The app fetches the file itself: from Android 17 the system downloader may not reach
     // local-network servers (like a backend on the developer's machine), but the app can.
     @RequiresApi(Build.VERSION_CODES.Q)
-    private suspend fun saveToDownloads(url: String, mimeType: String, fileName: String) {
-        withContext(Dispatchers.IO) {
+    private suspend fun saveToDownloads(url: String, mimeType: String, fileName: String): Uri {
+        return withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
             val pending = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, fileName)
@@ -64,6 +75,7 @@ actual class DownloaderImpl(
                 }
                 val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
                 resolver.update(item, done, null, null)
+                item
             } catch (throwable: Throwable) {
                 resolver.delete(item, null, null)
                 throw throwable
@@ -77,7 +89,7 @@ actual class DownloaderImpl(
         mimeType: String,
         title: String,
         fileName: String,
-    ) {
+    ): Uri {
         val downloadManager = context.getSystemService(DownloadManager::class.java)
         val request = DownloadManager.Request(url.toUri())
             .setMimeType(mimeType)
@@ -94,7 +106,8 @@ actual class DownloaderImpl(
                 }
             }
             when (status) {
-                DownloadManager.STATUS_SUCCESSFUL -> return
+                DownloadManager.STATUS_SUCCESSFUL -> return downloadManager.getUriForDownloadedFile(id)
+                    ?: error("Download of $fileName has no file")
                 DownloadManager.STATUS_FAILED -> error("Download of $fileName failed")
             }
             delay(StatusPollMillis)

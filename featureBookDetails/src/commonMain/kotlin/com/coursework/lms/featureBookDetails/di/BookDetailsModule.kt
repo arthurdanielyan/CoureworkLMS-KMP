@@ -33,6 +33,7 @@ val bookDetailsModule = module {
                 params = params,
                 getBookDetailsUseCase = get(),
                 downloadPdfUseCase = get(),
+                openDownloadedFileUseCase = get(),
                 bookDetailsViewStateMapper = get(),
                 getReviewSummaryUseCase = get(),
                 ratingDistributionViewStateMapper = get(),

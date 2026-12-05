@@ -10,6 +10,8 @@ data class SnackbarMessage(
     val id: Long,
     val text: String,
     val isUserAware: Boolean = false,
+    val actionLabel: String? = null,
+    val onAction: (() -> Unit)? = null,
 )
 
 @Stable

@@ -12,6 +12,11 @@ import platform.Foundation.NSURLSession
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.downloadTaskWithURL
 import platform.Foundation.stringWithFormat
+import platform.UIKit.UIApplication
+import platform.UIKit.UIDocumentInteractionController
+import platform.UIKit.UIDocumentInteractionControllerDelegateProtocol
+import platform.UIKit.UIViewController
+import platform.darwin.NSObject
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
@@ -23,14 +28,18 @@ import kotlin.coroutines.resumeWithException
 
 actual class DownloaderImpl : Downloader {
 
+    // Kept so the preview's controller and delegate live while the preview is on screen.
+    private var documentController: UIDocumentInteractionController? = null
+    private val previewDelegate = PreviewDelegate()
+
     @OptIn(ExperimentalForeignApi::class)
-    actual override suspend fun downloadFile(url: String, mimeType: String, title: String) {
+    actual override suspend fun downloadFile(url: String, mimeType: String, title: String): String {
         val nsUrl = NSURL.URLWithString(url) ?: error("Invalid URL: $url")
 
-        suspendCancellableCoroutine { continuation ->
+        return suspendCancellableCoroutine { continuation ->
             val downloadTask = NSURLSession.sharedSession.downloadTaskWithURL(nsUrl) { location, _, error ->
                 runCatching { saveDownload(location, error, mimeType, title) }
-                    .onSuccess { continuation.resume(Unit) }
+                    .onSuccess { saved -> continuation.resume(saved) }
                     .onFailure { continuation.resumeWithException(it) }
             }
             continuation.invokeOnCancellation { downloadTask.cancel() }
@@ -38,8 +47,31 @@ actual class DownloaderImpl : Downloader {
         }
     }
 
+    actual override fun openFile(location: String, mimeType: String) {
+        val file = NSURL.URLWithString(location) ?: error("Invalid file location: $location")
+        val controller = UIDocumentInteractionController.interactionControllerWithURL(file)
+        controller.delegate = previewDelegate
+        documentController = controller
+        if (!controller.presentPreviewAnimated(true)) {
+            error("Couldn't open ${file.lastPathComponent}")
+        }
+    }
+
+    private class PreviewDelegate : NSObject(), UIDocumentInteractionControllerDelegateProtocol {
+
+        override fun documentInteractionControllerViewControllerForPreview(
+            controller: UIDocumentInteractionController,
+        ): UIViewController {
+            var top = UIApplication.sharedApplication.keyWindow?.rootViewController ?: error("No window to show the preview in")
+            while (true) {
+                top = top.presentedViewController ?: break
+            }
+            return top
+        }
+    }
+
     @OptIn(ExperimentalForeignApi::class)
-    private fun saveDownload(location: NSURL?, error: NSError?, mimeType: String, title: String) {
+    private fun saveDownload(location: NSURL?, error: NSError?, mimeType: String, title: String): String {
         if (error != null) error("Download failed: ${error.localizedDescription}")
         if (location == null) error("Download location is null")
 
@@ -84,6 +116,7 @@ actual class DownloaderImpl : Downloader {
                 }
             }
         }
+        return destination.absoluteString ?: error("Couldn't build a link to $fileName")
     }
 
     private fun getLocalizedString(key: String, arg: Any? = null): String {

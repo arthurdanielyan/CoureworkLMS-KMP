@@ -47,4 +47,6 @@
     <string name="delete_review_question">Delete this review? It can't be restored.</string>
     <string name="pdf_downloading">Downloading “%1$s”…</string>
     <string name="pdf_downloaded">“%1$s” downloaded</string>
+    <string name="open">Open</string>
+    <string name="cant_open_pdf">No app on this device can open PDF files</string>
 </resources>

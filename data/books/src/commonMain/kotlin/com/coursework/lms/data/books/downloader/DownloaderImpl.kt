@@ -5,5 +5,7 @@ expect class DownloaderImpl : Downloader {
         url: String,
         mimeType: String,
         title: String
-    )
+    ): String
+
+    override fun openFile(location: String, mimeType: String)
 }

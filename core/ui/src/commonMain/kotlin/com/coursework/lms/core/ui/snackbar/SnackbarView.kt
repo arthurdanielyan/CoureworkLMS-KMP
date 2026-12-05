@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
@@ -17,8 +18,11 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -76,7 +80,9 @@ private fun Snackbar(
         exit = SnackbarExitAnim,
     ) {
         SnackbarContent(
-            message = snackbarHost.currentSnackbarMessage,
+            message = snackbarHost.currentMessage?.text.orEmpty(),
+            actionLabel = snackbarHost.currentMessage?.actionLabel,
+            onActionClick = snackbarHost::onActionClick,
         )
     }
 }
@@ -84,9 +90,11 @@ private fun Snackbar(
 @Composable
 private fun SnackbarContent(
     message: String,
+    actionLabel: String?,
+    onActionClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Text(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(HorizontalMargin)
@@ -95,18 +103,43 @@ private fun SnackbarContent(
                 color = MaterialTheme.colorScheme.inverseSurface,
                 shape = MaterialTheme.shapes.medium,
             )
-            .padding(ContentPadding),
-        text = message,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        maxLines = MaxLineCount,
-        overflow = TextOverflow.Ellipsis,
-    )
+            .padding(
+                start = ContentPadding,
+                end = if (actionLabel == null) ContentPadding else ActionEndPadding,
+                top = if (actionLabel == null) ContentPadding else ActionVerticalPadding,
+                bottom = if (actionLabel == null) ContentPadding else ActionVerticalPadding,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.inverseOnSurface,
+            maxLines = MaxLineCount,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (actionLabel != null) {
+            TextButton(
+                onClick = onActionClick,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.inversePrimary,
+                ),
+            ) {
+                Text(
+                    text = actionLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    }
 }
 
 private const val MaxLineCount = 3
 private val HorizontalMargin = 16.dp
 private val ContentPadding = 16.dp
+private val ActionEndPadding = 4.dp
+private val ActionVerticalPadding = 6.dp
 private val ShadowElevation = 4.dp
 
 private const val PositionalThresholdFraction = 0.1f
