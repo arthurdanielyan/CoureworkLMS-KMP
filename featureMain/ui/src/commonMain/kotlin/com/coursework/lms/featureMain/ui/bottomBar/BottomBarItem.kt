@@ -36,7 +36,7 @@ internal fun RowScope.BottomBarItem(
         icon = {
             Icon(
                 modifier = Modifier
-                    .size(45.dp),
+                    .size(32.dp),
                 painter = painterResource(item.icon),
                 contentDescription = stringResource(item.titleKey)
             )
